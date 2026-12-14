@@ -4,11 +4,11 @@
 
 // Note: zelda 1 rooms are 16x11
 // The overworld map is 16 by 8
+// We will make the top 8 rows be the under world
 static const int c_roomWidth = 16;
 static const int c_roomHeight = 11;
-
 static const int c_mapWidth = 16;
-static const int c_mapHeight = 8;
+static const int c_mapHeight = 16;
 
 void CreateMapFiles()
 {
