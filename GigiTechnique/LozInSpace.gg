@@ -1,0 +1,248 @@
+{
+    "$schema": "gigischema.json",
+    "version": "1.01",
+    "variables": [
+        {
+            "name": "RenderSize",
+            "type": "Uint2",
+            "dflt": "1024, 768",
+            "visibility": "User"
+        },
+        {
+            "name": "FrameIndex",
+            "type": "Uint",
+            "dflt": "0"
+        }
+    ],
+    "shaders": [
+        {
+            "name": "Simulate",
+            "fileName": "simulate.hlsl",
+            "resources": [
+                {
+                    "name": "map",
+                    "access": "SRV",
+                    "type": "Texture",
+                    "texture": {
+                        "viewType": "Float"
+                    }
+                },
+                {
+                    "name": "gameState",
+                    "access": "UAV",
+                    "type": "Buffer",
+                    "buffer": {
+                        "typeStruct": {
+                            "name": "GameState"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Render",
+            "fileName": "render.hlsl",
+            "resources": [
+                {
+                    "name": "color",
+                    "access": "UAV",
+                    "type": "Texture"
+                },
+                {
+                    "name": "map",
+                    "access": "SRV",
+                    "type": "Texture",
+                    "texture": {
+                        "viewType": "Float"
+                    }
+                },
+                {
+                    "name": "gameState",
+                    "access": "SRV",
+                    "type": "Buffer",
+                    "buffer": {
+                        "typeStruct": {
+                            "name": "GameState"
+                        }
+                    }
+                },
+                {
+                    "name": "artTiles",
+                    "access": "SRV",
+                    "type": "Texture",
+                    "texture": {
+                        "dimension": "Texture2DArray"
+                    }
+                }
+            ],
+            "samplers": [
+                {
+                    "name": "linearSampler",
+                    "addressMode": "Clamp"
+                }
+            ]
+        }
+    ],
+    "structs": [
+        {
+            "name": "GameState",
+            "fields": [
+                {
+                    "name": "TileXY",
+                    "type": "Uint2",
+                    "dflt": "7, 0",
+                    "comment": "The tile coordinates the player is in"
+                },
+                {
+                    "name": "PosXY",
+                    "type": "Float2",
+                    "comment": "The player location as an offset within the map tile."
+                }
+            ]
+        }
+    ],
+    "nodes": [
+        {
+            "resourceTexture": {
+                "name": "Color",
+                "editorPos": [
+                    43.0,
+                    -46.0
+                ],
+                "visibility": "Exported",
+                "format": {
+                    "format": "RGBA8_Unorm_sRGB"
+                },
+                "size": {
+                    "variable": {
+                        "name": "RenderSize"
+                    }
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "Render",
+                "editorPos": [
+                    293.0,
+                    12.0
+                ],
+                "linkProperties": [
+                    {},
+                    {},
+                    {},
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "color",
+                        "dstNode": "Color",
+                        "dstPin": "resource"
+                    },
+                    {
+                        "srcPin": "map",
+                        "dstNode": "Simulate",
+                        "dstPin": "map"
+                    },
+                    {
+                        "srcPin": "gameState",
+                        "dstNode": "Simulate",
+                        "dstPin": "gameState"
+                    },
+                    {
+                        "srcPin": "artTiles",
+                        "dstNode": "ArtTiles",
+                        "dstPin": "resource"
+                    }
+                ],
+                "shader": {
+                    "name": "Render"
+                },
+                "dispatchSize": {
+                    "node": {
+                        "name": "Color"
+                    }
+                }
+            }
+        },
+        {
+            "resourceTexture": {
+                "name": "map",
+                "editorPos": [
+                    -53.0,
+                    34.0
+                ],
+                "visibility": "Imported"
+            }
+        },
+        {
+            "resourceBuffer": {
+                "name": "GameState",
+                "editorPos": [
+                    -53.0,
+                    82.0
+                ],
+                "transient": false,
+                "format": {
+                    "structureType": {
+                        "name": "GameState"
+                    }
+                }
+            }
+        },
+        {
+            "actionComputeShader": {
+                "name": "Simulate",
+                "editorPos": [
+                    100.0,
+                    34.0
+                ],
+                "linkProperties": [
+                    {},
+                    {}
+                ],
+                "connections": [
+                    {
+                        "srcPin": "map",
+                        "dstNode": "map",
+                        "dstPin": "resource"
+                    },
+                    {
+                        "srcPin": "gameState",
+                        "dstNode": "GameState",
+                        "dstPin": "resource"
+                    }
+                ],
+                "shader": {
+                    "name": "Simulate"
+                }
+            }
+        },
+        {
+            "resourceTexture": {
+                "name": "ArtTiles",
+                "editorPos": [
+                    139.0,
+                    114.0
+                ],
+                "visibility": "Imported",
+                "dimension": "Texture2DArray"
+            }
+        }
+    ],
+    "setVars": [
+        {
+            "destination": {
+                "name": "FrameIndex"
+            },
+            "AVar": {
+                "name": "FrameIndex"
+            },
+            "BLiteral": "1",
+            "setBefore": false
+        }
+    ],
+    "PrimaryOutput": {
+        "name": "Color"
+    }
+}

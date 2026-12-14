@@ -95,7 +95,7 @@ int main(int argc, char** argv)
     }
 
     // Write map out as a single channel png
-    stbi_write_png("map.png", c_imageWidth, c_imageHeight, 1, map, 0);
+    stbi_write_png("../GigiTechnique/map.png", c_imageWidth, c_imageHeight, 1, map, 0);
 
     return 0;
 }
