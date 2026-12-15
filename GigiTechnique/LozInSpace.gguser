@@ -2,7 +2,7 @@
     "version": "2.0",
     "snapshot": {
         "resourceViewNodeIndex": 1,
-        "resourceViewResourceIndex": 4,
+        "resourceViewResourceIndex": 5,
         "importedResources": [
             {
                 "nodeName": "ArtTiles",
