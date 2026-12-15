@@ -2,31 +2,15 @@
     "version": "2.0",
     "snapshot": {
         "resourceViewNodeIndex": 1,
-        "resourceViewResourceIndex": 7,
-        "importedResources": [
-            {
-                "nodeName": "ArtTiles",
-                "texture": {
-                    "fileName": "Art\\kenney_platformer-art-requests\\Tiles\\%i.png",
-                    "makeMips": true,
-                    "binaryFormat": "Any"
-                }
-            },
-            {
-                "nodeName": "Background",
-                "texture": {
-                    "fileName": "Art\\kenney_skyboxes-space\\Skyboxes\\skybox-space-nebula.png",
-                    "binaryFormat": "Any"
-                }
-            },
-            {
-                "nodeName": "map",
-                "texture": {
-                    "fileName": "map.png",
-                    "format": "R8_Uint",
-                    "binaryFormat": "Any"
-                }
-            }
+        "resourceViewResourceIndex": 8,
+        "cameraPos": [
+            -0.8301988840103149,
+            -0.08259621262550354,
+            -11.244738578796387
+        ],
+        "cameraAltitudeAzimuth": [
+            0.07499998807907105,
+            0.3899999260902405
         ]
     }
 }

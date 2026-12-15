@@ -1,10 +1,12 @@
+#include "shared.hlsli"
+
 // Unnamed technique, shader Simulate
 /*$(ShaderResources)*/
 
 void Initialize(inout Struct_GameState gs)
 {
     gs.TileXY = uint2(7, 0);
-    gs.PosXY = float2(0.0f, 0.0f);
+    gs.PosXY = c_RoomTilesF / 2.0f;
 }
 
 /*$(_compute:main)*/(uint3 DTid : SV_DispatchThreadID)

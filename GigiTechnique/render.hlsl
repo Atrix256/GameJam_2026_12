@@ -1,13 +1,7 @@
+#include "shared.hlsli"
+
 // Unnamed technique, shader Render
 /*$(ShaderResources)*/
-
-static const uint2 c_RoomTiles = uint2(16, 11);
-static const float2 c_RoomTilesF = float2(c_RoomTiles);
-
-static const uint2 c_MapRooms = uint2(16, 16);
-static const float2 c_MapRoomsF = float2(c_MapRooms);
-
-static const float c_pi = 3.14159265359f;
 
 float2 RotateUV(float2 uv, float theta)
 {
@@ -26,39 +20,64 @@ float DegreesToRadians(float deg)
 	return deg * c_pi / 180.0f;
 }
 
-float3 DrawImage(uint mapValue, float2 uv, float2 screenUV)
+float3 DrawBackground(float2 uv)
 {
-	float3 ret = background.SampleLevel(linearSampler, screenUV, 1.0f).rgb;
+	float2 uvx = uv + float2(1.0f, 0.0f) / float2( /*$(Variable:RenderSize)*/);
+	float2 uvy = uv + float2(0.0f, 1.0f) / float2( /*$(Variable:RenderSize)*/);
+	return /*$(Image2D:Art/kenney_skyboxes-space/Skyboxes/skybox-space-nebula.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearSampler, uv, uvx-uv, uvy-uv).rgb;
+}
 
+float3 DrawMap(uint mapValue, float2 uv, float3 lastColor)
+{
 	uint image = 0;
 	float rotation = 0.0f;
 
 	switch(mapValue)
 	{
-		case 0: return ret; // empty space, don't do anything
+		case 0: return lastColor; // empty space, don't do anything
+
+		// Brown cave images
 		case 1: image = 1; break;
 		case 2: image = 0; rotation = DegreesToRadians(270.0f); break;  // diagonal - lower right
 		case 3: image = 0; rotation = DegreesToRadians(180.0f); break;  // diagonal - lower left
 		case 4: image = 0; rotation = DegreesToRadians( 90.0f); break;  // diagonal - upper left
 		case 5: image = 0; rotation = DegreesToRadians(  0.0f); break;  // diagonal - upper right
-		case 6: return float3(0.0f, 0.0f, 0.0f); // A black doorway
-		{
-			break;
-		}
+
+		// Black cave entrance doorway
+		case 6: return float3(0.0f, 0.0f, 0.0f); break;
+
 		// Unknown tile: make it magenta
-		default:
-		{
-			return float3(1.0f, 0.0f, 1.0f);
-		}
+		default: return float3(1.0f, 0.0f, 1.0f);
 	}
 
+	float2 uvx = uv + float2(c_RoomTilesF.x, 0.0f) / float2( /*$(Variable:RenderSize)*/);
+	float2 uvy = uv + float2(0.0f, c_RoomTilesF.y) / float2( /*$(Variable:RenderSize)*/);
+
 	uv = RotateUV(uv, rotation);
+	uvx = RotateUV(uvx, rotation);
+	uvy = RotateUV(uvy, rotation);
 
-	//float3 color = artTiles.SampleGrad(linearSampler, float3(uv, mapValue), 0, 0); // TODO: get derivatives
+	float4 texel = /*$(Image2DArray:Art/kenney_platformer-art-requests/Tiles/%i.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearSampler, float3(uv, image), uvx-uv, uvy-uv);
 
-	float4 texel = artTiles.SampleLevel(linearSampler, float3(uv, image), 1);
-	ret = lerp(ret, texel.rgb, texel.a);
-	return ret;
+	return lerp(lastColor, texel.rgb, texel.a);
+}
+
+float3 DrawPlayer(float2 pxTile, Struct_GameState gs, float3 lastColor)
+{
+	// TODO: deal with player rotation
+
+	float2 uv = ((gs.PosXY - pxTile)*2.0f) + 0.5f;
+
+	float2 uvx = uv + float2(1.0f, 0.0f) / float2( /*$(Variable:RenderSize)*/);
+	float2 uvy = uv + float2(0.0f, 1.0f) / float2( /*$(Variable:RenderSize)*/);
+
+	if (all(uv == saturate(uv)))
+	{
+		float4 texel = /*$(Image2D:Art/kenney_space-shooter-remastered/PNG/playerShip1_green.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearSampler, uv, uvx-uv, uvy-uv);
+		return lerp(lastColor, texel.rgb, texel.a);
+	}
+
+	return lastColor;
 }
 
 /*$(_compute:main)*/(uint3 DTid : SV_DispatchThreadID)
@@ -67,36 +86,46 @@ float3 DrawImage(uint mapValue, float2 uv, float2 screenUV)
 	Struct_GameState gs = gameState[0];
 
 	uint2 px = DTid.xy;
+	float2 screenUV = float2(px) / float2(/*$(Variable:RenderSize)*/);
 
 	// Calculate the screen tile, and the UV coordinate within that screen tile
-	float2 tilexy = float2(px) * c_RoomTilesF / float2( /*$(Variable:RenderSize)*/);
-	float2 tileuv = frac(tilexy);
-	tilexy = floor(tilexy);
+	float2 tilexyF = float2(px) * c_RoomTilesF / float2( /*$(Variable:RenderSize)*/);
+	float2 tileuv = frac(tilexyF);
+	float2 tilexy = floor(tilexyF);
 
 	// Get the map value of this tile
 	uint2 tileCoord = gs.TileXY;
 	tileCoord.y = c_MapRooms.y - tileCoord.y - 1;
 	uint2 mapPixelStart = tileCoord * c_RoomTiles;
-	uint mapValue = map[mapPixelStart + uint2(tilexy)];
 
-	// Get the pixel color for this map value
-	float3 texel = DrawImage(mapValue, tileuv, float2(DTid.xy) / float2(/*$(Variable:RenderSize)*/));
+	uint mapValue = /*$(Image2D:map.png:R8_UINT:uint:false:false)*/[mapPixelStart + uint2(tilexy)];
 
-	Debug[px] = float4(mapPixelStart, mapPixelStart + uint2(tilexy));
+	// Draw the background
+	float3 texel = DrawBackground(screenUV);
 
-	color[px] = float4(texel, 1.0f); // TODO: alpha blending
+	// Draw the map pixels
+	texel = DrawMap(mapValue, tileuv, texel);
 
-	// TODO: when writing a UAV need to convert from linear to sRGB
-	// TODO: parallax on the background image as player moves? may need a wrap sampler instead of clamp. also stars?
+	// Draw the player
+	texel = DrawPlayer(tilexyF, gs, texel);
+
+	// Draw the enemies
+	// TODO: this
+
+	Debug[px] = float4(mapPixelStart + uint2(tilexy), mapValue, 1.0f);
+
+	color[px] = float4(LinearToSRGB(texel), 1.0f);
+
+	// TODO: parallax on the background image as player moves? may need a wrap sampler instead of clamp (or reset parallax when scroll between rooms). also stars?
+	// TODO: should we deal with aspect ratio?
 }
 
 /*
 Shader Resources:
-	Texture color (as UAV)
 	Texture map (as SRV)
 	Buffer gameState (as SRV)
-	Texture artTiles (as SRV)
-	Texture background (as SRV)
+	Texture color (as UAV)
+	Texture Debug (as UAV)
 Shader Samplers:
 	linearSampler filter: MinMagMipLinear addressmode: Clamp
 */

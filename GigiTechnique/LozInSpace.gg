@@ -20,14 +20,6 @@
             "fileName": "simulate.hlsl",
             "resources": [
                 {
-                    "name": "map",
-                    "access": "SRV",
-                    "type": "Texture",
-                    "texture": {
-                        "viewType": "Uint"
-                    }
-                },
-                {
                     "name": "gameState",
                     "access": "UAV",
                     "type": "Buffer",
@@ -44,19 +36,6 @@
             "fileName": "render.hlsl",
             "resources": [
                 {
-                    "name": "color",
-                    "access": "UAV",
-                    "type": "Texture"
-                },
-                {
-                    "name": "map",
-                    "access": "SRV",
-                    "type": "Texture",
-                    "texture": {
-                        "viewType": "Uint"
-                    }
-                },
-                {
                     "name": "gameState",
                     "access": "SRV",
                     "type": "Buffer",
@@ -67,21 +46,13 @@
                     }
                 },
                 {
-                    "name": "artTiles",
-                    "access": "SRV",
-                    "type": "Texture",
-                    "texture": {
-                        "dimension": "Texture2DArray"
-                    }
-                },
-                {
-                    "name": "Debug",
+                    "name": "color",
                     "access": "UAV",
                     "type": "Texture"
                 },
                 {
-                    "name": "background",
-                    "access": "SRV",
+                    "name": "Debug",
+                    "access": "UAV",
                     "type": "Texture"
                 }
             ],
@@ -104,11 +75,25 @@
                     "comment": "The tile coordinates the player is in"
                 },
                 {
+                    "name": "Pad1",
+                    "type": "Uint2"
+                },
+                {
                     "name": "PosXY",
                     "type": "Float2",
                     "comment": "The player location as an offset within the map tile."
+                },
+                {
+                    "name": "Pad2",
+                    "type": "Float2"
                 }
             ]
+        }
+    ],
+    "fileCopies": [
+        {
+            "fileName": "shared.hlsli",
+            "type": "Shader"
         }
     ],
     "nodes": [
@@ -116,8 +101,8 @@
             "resourceTexture": {
                 "name": "Color",
                 "editorPos": [
-                    43.0,
-                    -46.0
+                    139.0,
+                    82.0
                 ],
                 "visibility": "Exported",
                 "format": {
@@ -134,46 +119,28 @@
             "actionComputeShader": {
                 "name": "Render",
                 "editorPos": [
-                    303.0,
-                    41.0
+                    309.0,
+                    50.0
                 ],
                 "linkProperties": [
-                    {},
-                    {},
-                    {},
                     {},
                     {},
                     {}
                 ],
                 "connections": [
                     {
-                        "srcPin": "color",
-                        "dstNode": "Color",
-                        "dstPin": "resource"
-                    },
-                    {
-                        "srcPin": "map",
-                        "dstNode": "Simulate",
-                        "dstPin": "map"
-                    },
-                    {
                         "srcPin": "gameState",
                         "dstNode": "Simulate",
                         "dstPin": "gameState"
                     },
                     {
-                        "srcPin": "artTiles",
-                        "dstNode": "ArtTiles",
+                        "srcPin": "color",
+                        "dstNode": "Color",
                         "dstPin": "resource"
                     },
                     {
                         "srcPin": "Debug",
                         "dstNode": "Debug",
-                        "dstPin": "resource"
-                    },
-                    {
-                        "srcPin": "background",
-                        "dstNode": "Background",
                         "dstPin": "resource"
                     }
                 ],
@@ -188,21 +155,11 @@
             }
         },
         {
-            "resourceTexture": {
-                "name": "map",
-                "editorPos": [
-                    -53.0,
-                    34.0
-                ],
-                "visibility": "Imported"
-            }
-        },
-        {
             "resourceBuffer": {
                 "name": "GameState",
                 "editorPos": [
-                    -53.0,
-                    82.0
+                    -37.0,
+                    34.0
                 ],
                 "transient": false,
                 "format": {
@@ -220,15 +177,9 @@
                     34.0
                 ],
                 "linkProperties": [
-                    {},
                     {}
                 ],
                 "connections": [
-                    {
-                        "srcPin": "map",
-                        "dstNode": "map",
-                        "dstPin": "resource"
-                    },
                     {
                         "srcPin": "gameState",
                         "dstNode": "GameState",
@@ -242,21 +193,10 @@
         },
         {
             "resourceTexture": {
-                "name": "ArtTiles",
-                "editorPos": [
-                    139.0,
-                    114.0
-                ],
-                "visibility": "Imported",
-                "dimension": "Texture2DArray"
-            }
-        },
-        {
-            "resourceTexture": {
                 "name": "Debug",
                 "editorPos": [
-                    123.0,
-                    194.0
+                    139.0,
+                    130.0
                 ],
                 "format": {
                     "format": "RGBA32_Float"
@@ -266,16 +206,6 @@
                         "name": "RenderSize"
                     }
                 }
-            }
-        },
-        {
-            "resourceTexture": {
-                "name": "Background",
-                "editorPos": [
-                    123.0,
-                    306.0
-                ],
-                "visibility": "Imported"
             }
         }
     ],
