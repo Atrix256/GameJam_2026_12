@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="MapToImage.vcxproj" />
+  <Project Path="MapToImage.vcxproj" Id="c03af80d-aa71-4944-b444-b5a3216f46d9" />
 </Solution>
