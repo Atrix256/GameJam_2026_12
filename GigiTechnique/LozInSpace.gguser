@@ -2,7 +2,12 @@
     "version": "2.0",
     "snapshot": {
         "resourceViewNodeIndex": 1,
-        "resourceViewResourceIndex": 5,
+        "resourceViewResourceIndex": 7,
+        "cameraPos": [
+            0.0,
+            0.0,
+            -10.060038566589356
+        ],
         "importedResources": [
             {
                 "nodeName": "ArtTiles",
@@ -13,9 +18,17 @@
                 }
             },
             {
+                "nodeName": "Background",
+                "texture": {
+                    "fileName": "Art\\kenney_skyboxes-space\\Skyboxes\\skybox-space-nebula.png",
+                    "binaryFormat": "Any"
+                }
+            },
+            {
                 "nodeName": "map",
                 "texture": {
                     "fileName": "map.png",
+                    "format": "R8_Uint",
                     "binaryFormat": "Any"
                 }
             }

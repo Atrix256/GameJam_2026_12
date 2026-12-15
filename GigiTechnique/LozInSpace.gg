@@ -24,7 +24,7 @@
                     "access": "SRV",
                     "type": "Texture",
                     "texture": {
-                        "viewType": "Float"
+                        "viewType": "Uint"
                     }
                 },
                 {
@@ -53,7 +53,7 @@
                     "access": "SRV",
                     "type": "Texture",
                     "texture": {
-                        "viewType": "Float"
+                        "viewType": "Uint"
                     }
                 },
                 {
@@ -73,6 +73,16 @@
                     "texture": {
                         "dimension": "Texture2DArray"
                     }
+                },
+                {
+                    "name": "Debug",
+                    "access": "UAV",
+                    "type": "Texture"
+                },
+                {
+                    "name": "background",
+                    "access": "SRV",
+                    "type": "Texture"
                 }
             ],
             "samplers": [
@@ -124,10 +134,12 @@
             "actionComputeShader": {
                 "name": "Render",
                 "editorPos": [
-                    293.0,
-                    12.0
+                    303.0,
+                    41.0
                 ],
                 "linkProperties": [
+                    {},
+                    {},
                     {},
                     {},
                     {},
@@ -152,6 +164,16 @@
                     {
                         "srcPin": "artTiles",
                         "dstNode": "ArtTiles",
+                        "dstPin": "resource"
+                    },
+                    {
+                        "srcPin": "Debug",
+                        "dstNode": "Debug",
+                        "dstPin": "resource"
+                    },
+                    {
+                        "srcPin": "background",
+                        "dstNode": "Background",
                         "dstPin": "resource"
                     }
                 ],
@@ -227,6 +249,33 @@
                 ],
                 "visibility": "Imported",
                 "dimension": "Texture2DArray"
+            }
+        },
+        {
+            "resourceTexture": {
+                "name": "Debug",
+                "editorPos": [
+                    123.0,
+                    194.0
+                ],
+                "format": {
+                    "format": "RGBA32_Float"
+                },
+                "size": {
+                    "variable": {
+                        "name": "RenderSize"
+                    }
+                }
+            }
+        },
+        {
+            "resourceTexture": {
+                "name": "Background",
+                "editorPos": [
+                    123.0,
+                    306.0
+                ],
+                "visibility": "Imported"
             }
         }
     ],
