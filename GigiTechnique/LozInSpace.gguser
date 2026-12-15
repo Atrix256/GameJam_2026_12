@@ -1,16 +1,19 @@
 {
     "version": "2.0",
+    "systemVars": {
+        "KeyState_bufferName": "Keys"
+    },
     "snapshot": {
         "resourceViewNodeIndex": 1,
         "resourceViewResourceIndex": 8,
         "cameraPos": [
-            -0.8301988840103149,
-            -0.08259621262550354,
-            -11.244738578796387
+            -24.20210838317871,
+            -0.026093700900673868,
+            -19.797082901000978
         ],
         "cameraAltitudeAzimuth": [
-            0.07499998807907105,
-            0.3899999260902405
+            0.0599999837577343,
+            0.40999993681907656
         ]
     }
 }

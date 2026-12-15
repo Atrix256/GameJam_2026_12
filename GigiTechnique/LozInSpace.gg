@@ -12,6 +12,10 @@
             "name": "FrameIndex",
             "type": "Uint",
             "dflt": "0"
+        },
+        {
+            "name": "iTimeDelta",
+            "type": "Float"
         }
     ],
     "shaders": [
@@ -27,6 +31,14 @@
                         "typeStruct": {
                             "name": "GameState"
                         }
+                    }
+                },
+                {
+                    "name": "Keys",
+                    "access": "SRV",
+                    "type": "Buffer",
+                    "buffer": {
+                        "type": "Uint"
                     }
                 }
             ]
@@ -102,7 +114,7 @@
                 "name": "Color",
                 "editorPos": [
                     139.0,
-                    82.0
+                    98.0
                 ],
                 "visibility": "Exported",
                 "format": {
@@ -177,12 +189,18 @@
                     34.0
                 ],
                 "linkProperties": [
+                    {},
                     {}
                 ],
                 "connections": [
                     {
                         "srcPin": "gameState",
                         "dstNode": "GameState",
+                        "dstPin": "resource"
+                    },
+                    {
+                        "srcPin": "Keys",
+                        "dstNode": "Keys",
                         "dstPin": "resource"
                     }
                 ],
@@ -196,7 +214,7 @@
                 "name": "Debug",
                 "editorPos": [
                     139.0,
-                    130.0
+                    146.0
                 ],
                 "format": {
                     "format": "RGBA32_Float"
@@ -205,6 +223,22 @@
                     "variable": {
                         "name": "RenderSize"
                     }
+                }
+            }
+        },
+        {
+            "resourceBuffer": {
+                "name": "Keys",
+                "editorPos": [
+                    -37.0,
+                    82.0
+                ],
+                "transient": false,
+                "format": {
+                    "type": "Uint"
+                },
+                "count": {
+                    "multiply": 512
                 }
             }
         }

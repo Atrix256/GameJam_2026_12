@@ -6,6 +6,20 @@ static const float2 c_MapRoomsF = float2(c_MapRooms);
 
 static const float c_pi = 3.14159265359f;
 
+// keys
+static const float KEY_SPACE = 32;
+static const float KEY_LEFT  = 37;
+static const float KEY_UP    = 38;
+static const float KEY_RIGHT = 39;
+static const float KEY_DOWN  = 40;
+
+static const float KEY_A     = 65;
+static const float KEY_D     = 68;
+static const float KEY_S     = 83;
+static const float KEY_W     = 87;
+
+static const float c_playerSpeed = 10.0f; // in tiles per second
+
 float3 LinearToSRGB(float3 linearCol)
 {
 	float3 sRGBLo = linearCol * 12.92;
