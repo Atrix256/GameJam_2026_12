@@ -18,7 +18,10 @@ static const float KEY_D     = 68;
 static const float KEY_S     = 83;
 static const float KEY_W     = 87;
 
-static const float c_playerSpeed = 10.0f; // in tiles per second
+// Settings
+static const float c_playerAccel = 10.0f;
+static const float c_playerDecel = 0.9f;
+static const float c_playerMaxSpeed = 5.0f; // In tiles per second
 
 float3 LinearToSRGB(float3 linearCol)
 {

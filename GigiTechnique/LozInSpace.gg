@@ -16,6 +16,10 @@
         {
             "name": "iTimeDelta",
             "type": "Float"
+        },
+        {
+            "name": "MouseState",
+            "type": "Float4"
         }
     ],
     "shaders": [
@@ -96,16 +100,14 @@
                     "comment": "The player location as an offset within the map tile."
                 },
                 {
-                    "name": "Pad2",
+                    "name": "Velocity",
                     "type": "Float2"
+                },
+                {
+                    "name": "Rotation",
+                    "type": "Float"
                 }
             ]
-        }
-    ],
-    "fileCopies": [
-        {
-            "fileName": "shared.hlsli",
-            "type": "Shader"
         }
     ],
     "nodes": [

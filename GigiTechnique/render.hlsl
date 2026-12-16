@@ -1,7 +1,7 @@
-#include "shared.hlsli"
-
 // Unnamed technique, shader Render
 /*$(ShaderResources)*/
+
+/*$(Embed:shared.hlsli)*/
 
 float2 RotateUV(float2 uv, float theta)
 {
@@ -64,12 +64,14 @@ float3 DrawMap(uint mapValue, float2 uv, float3 lastColor)
 
 float3 DrawPlayer(float2 pxTile, Struct_GameState gs, float3 lastColor)
 {
-	// TODO: deal with player rotation
-
 	float2 uv = ((gs.PosXY - pxTile)*2.0f) + 0.5f;
 
 	float2 uvx = uv + float2(1.0f, 0.0f) / float2( /*$(Variable:RenderSize)*/);
 	float2 uvy = uv + float2(0.0f, 1.0f) / float2( /*$(Variable:RenderSize)*/);
+
+	uv = RotateUV(uv, gs.Rotation);
+	uvx = RotateUV(uvx, gs.Rotation);
+	uvy = RotateUV(uvy, gs.Rotation);
 
 	if (all(uv == saturate(uv)))
 	{
