@@ -4,8 +4,9 @@
     "variables": [
         {
             "name": "RenderSize",
+            "comment": "16x11 screen of 64x64 tiles",
             "type": "Uint2",
-            "dflt": "1024, 768",
+            "dflt": "1024, 704",
             "visibility": "User"
         },
         {
