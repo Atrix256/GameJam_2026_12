@@ -1,0 +1,27 @@
+* collision with wall pieces
+* scroll screens when you get near the edge.
+* make more map
+* make enemies
+* able to attack (shoot? longer range or more powerful at full health? idk)
+ * space bar
+* show health
+* make health pickups
+* die when you run out of health
+* make cave teleport to where you can pick up laser beam.
+* make it so you can't shoot until you get it
+* code gen and test for dx12 and webgpu
+* stretch: audio?
+* stretch: show burners when moving
+
+* parallax of background? (reset on screen scroll, or it will happen naturally)
+* maybe some stars on the background?
+
+============== NAH ==============
+
+? WASD / ARROWS be relative to ship facing? so left/right is strafe and up/down is forward/back
+ * could try it. maybe have a checkbox to toggle behavior? idk
+ * actually maybe not. i don't think any roguelike works that way
+
+============== DONE ==============
+
+* make render resolution such that tiles are square (16x11)

@@ -128,19 +128,3 @@ Shader Resources:
 Shader Samplers:
 	linearSampler filter: MinMagMipLinear addressmode: Clamp
 */
-
-/*
-TODO:
-* draw enemies
-* make player rotate to face mouse cursor
- * space bar to shoot
-* make player movement be better (start up, go, coast to a stop)
-* collision detection of player with walls, and enemies
-* go into cave to get the laser and enable shooting
-* make screen scroll when player gets to the edge of the screen
-
-Rendering:
-* should we deal with aspect ratio? or maybe make render size be such that the tiles are square?
-* parallax on the background image as player moves? may need a wrap sampler instead of clamp (or reset parallax when scroll between rooms). also stars?
-
-*/
