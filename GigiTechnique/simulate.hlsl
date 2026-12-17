@@ -8,6 +8,15 @@ bool KeyPressed(uint key)
 	return Keys[key] != 0;
 }
 
+void ClearBullets()
+{
+	// Set the bullets to inactive state
+	for (uint i = 0; i < /*$(Variable:MaxBullets)*/; ++i)
+	{
+		Bullets[i].State = 0;
+	}
+}
+
 void Initialize(inout Struct_GameState gs)
 {
 	gs.TileXY = uint2(7, 0);
@@ -16,6 +25,8 @@ void Initialize(inout Struct_GameState gs)
 	gs.Velocity = float2(0.0f, 0.0f);
 	gs.Rotation = 0.0f;
 	gs.Time = 0.0f;
+	gs.ShotTimer = 0.0f;
+	ClearBullets();
 }
 
 // if p and radius is in tiles, returns the minxy and maxxy of the tiles this circle overlaps with
@@ -355,11 +366,13 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 							{
 								gs.TileXY = uint2(7, 8);
 								gs.PosXY = float2(7.5f, 10.0f);
+								ClearBullets();
 							}
 							else if (all(gs.TileXY == uint2(7, 8)))
 							{
 								gs.TileXY = uint2(7, 0);
 								gs.PosXY = float2(4.5f, 2.0f);
+								ClearBullets();
 							}
 						}
 						break;
@@ -397,6 +410,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 		{
 			gs.TileXY.x--;
 			gs.PosXY.x = c_RoomTilesF.x - 0.3f;
+			ClearBullets();
 		}
 		else
 		{
@@ -411,6 +425,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 		{
 			gs.TileXY.x++;
 			gs.PosXY.x = 0.3f;
+			ClearBullets();
 		}
 		else
 		{
@@ -426,6 +441,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 		{
 			gs.TileXY.y++;
 			gs.PosXY.y = c_RoomTilesF.y - 0.3f;
+			ClearBullets();
 		}
 		else
 		{
@@ -440,6 +456,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 		{
 			gs.TileXY.y--;
 			gs.PosXY.y = 0.3f;
+			ClearBullets();
 		}
 		else
 		{
@@ -449,6 +466,146 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 	}
 
 	gs.PosXY = clamp(gs.PosXY, float2(0.0f, 0.0f), c_RoomTilesF);
+}
+
+void AttemptMoveBullet(int index, in Struct_GameState gs)
+{
+	float2 moveVec = Bullets[index].Velocity * /*$(Variable:iTimeDelta)*/;
+
+	// Collision detection and response
+	{
+		// Get the tile AABB of the motion
+		int4 srcAABB = TileAABB(Bullets[index].Pos, c_bulletRadiusCollision);
+		int4 destAABB = TileAABB(Bullets[index].Pos + moveVec, c_bulletRadiusCollision);
+		int4 moveAABB = combineAABB(srcAABB, destAABB);
+
+		float moveVegMag = length(moveVec);
+		float2 moveVecHat = moveVegMag > 0.0f ? moveVec / moveVegMag : float2(0.0f, 0.0f);
+
+		uint2 tileCoord = gs.TileXY;
+		tileCoord.y = c_MapRooms.y - tileCoord.y - 1;
+		uint2 mapPixelStart = tileCoord * c_RoomTiles;
+
+		// loop through the tiles and look for collisions
+		bool hitObject = false;
+		float closestHitT = moveVegMag;
+		float2 closestHitNormal = float2(0.0f, 0.0f);
+		float closestHitPenetration = 0.0f;
+		for (int iy = moveAABB.y; iy <= moveAABB.w; ++iy)
+		{
+			for (int ix = moveAABB.x; ix <= moveAABB.z; ++ix)
+			{
+				// Get the map value of this tile
+				uint mapValue = /*$(Image2D:map.png:R8_UINT:uint:false:false)*/[mapPixelStart + uint2(ix, iy)];
+
+				// Get the info about this tile
+				uint imageID;
+				float rotation;
+				float4 tint;
+				uint intersectionType;
+				GetMapTileInfo(mapValue, gs.HasLaser, imageID, rotation, tint, intersectionType);
+
+				switch(intersectionType)
+				{
+					case TileIntersectionType::none: break;
+					case TileIntersectionType::circle:
+					{
+						float2 circleCenter = float2(ix, iy) + 0.5f;
+						float circleRadius = c_bulletRadiusCollision + c_terrainCircleRadius;
+
+						float hitT = 0.0f;
+						float2 hitNormal = float2(0.0f, 0.0f);
+						float hitPenetration = 0.0f;
+						if (!RayVsDisk(Bullets[index].Pos, moveVecHat, circleCenter, circleRadius, hitT, hitNormal, hitPenetration))
+							continue;
+
+						if (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration))
+						{
+							hitObject = true;
+							closestHitT = hitT;
+							closestHitNormal = hitNormal;
+							closestHitPenetration = hitPenetration;
+						}
+						break;
+					}
+					case TileIntersectionType::lower_right:
+					case TileIntersectionType::lower_left:
+					case TileIntersectionType::upper_left:
+					case TileIntersectionType::upper_right:
+					{
+						// The solid triangle's right angle is in the corner opposite the empty space
+						float2 rightAngleCorner = float2(0.0f, 0.0f); // lower_right
+						if (intersectionType == TileIntersectionType::lower_left)  rightAngleCorner = float2(1.0f, 0.0f);
+						if (intersectionType == TileIntersectionType::upper_left)  rightAngleCorner = float2(1.0f, 1.0f);
+						if (intersectionType == TileIntersectionType::upper_right) rightAngleCorner = float2(0.0f, 1.0f);
+
+						float hitT = 0.0f;
+						float2 hitNormal = float2(0.0f, 0.0f);
+						float hitPenetration = 0.0f;
+						if (!RayVsDiagonalTriangle(Bullets[index].Pos, moveVecHat, float2(ix, iy), rightAngleCorner, c_bulletRadiusCollision, hitT, hitNormal, hitPenetration))
+							continue;
+
+						if (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration))
+						{
+							hitObject = true;
+							closestHitT = hitT;
+							closestHitNormal = hitNormal;
+							closestHitPenetration = hitPenetration;
+						}
+						break;
+					}
+					case TileIntersectionType::square:
+					{
+						float2 squareCenter = float2(ix, iy) + 0.5f;
+						float squareRadius = c_bulletRadiusCollision + c_terrainSquareRadius;
+
+						float hitT = 0.0f;
+						float2 hitNormal = float2(0.0f, 0.0f);
+						float hitPenetration = 0.0f;
+						if (!RayVsSquare(Bullets[index].Pos, moveVecHat, squareCenter, squareRadius, hitT, hitNormal, hitPenetration))
+							continue;
+
+						if (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration))
+						{
+							hitObject = true;
+							closestHitT = hitT;
+							closestHitNormal = hitNormal;
+							closestHitPenetration = hitPenetration;
+						}
+						break;
+					}
+				}
+			}
+		}
+
+		// depenetrate
+		Bullets[index].Pos += closestHitNormal * closestHitPenetration;
+
+		// move
+		float dist = max(0.0f, closestHitT - c_raySkin);
+		moveVec = moveVecHat * dist;
+
+		if (hitObject)
+			Bullets[index].Velocity = reflect(Bullets[index].Velocity, closestHitNormal) * c_bulletBounce;
+	}
+
+	// Move
+	Bullets[index].Pos += moveVec;
+}
+
+void SpawnBullet(uint state, float2 position, float2 velocity, float lifetime)
+{
+	for (uint i = 0; i < /*$(Variable:MaxBullets)*/; ++i)
+	{
+		if (Bullets[i].State == 0)
+		{
+			Bullets[i].State = state;
+			Bullets[i].Pos = position;
+			Bullets[i].Velocity = velocity;
+			Bullets[i].Lifetime = lifetime;
+			return;
+		}
+	}
 }
 
 /*$(_compute:main)*/(uint3 DTid : SV_DispatchThreadID)
@@ -501,12 +658,56 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 	// Advance time
 	gs.Time = (gs.Time + /*$(Variable:iTimeDelta)*/) % 3600.0f;
 
+	// Handle the player shooting.
+	// If they hold down the mouse button, there's a delay.
+	// Else it shoots as fast as they can click
+	if (/*$(Variable:MouseState)*/.z && gs.HasLaser != 0)
+	{
+		if (gs.ShotTimer >= c_playerShootDelay)
+		{
+			gs.ShotTimer = 0.0f;
+			SpawnBullet(1, gs.PosXY, normalize(playerToMouse) * c_playerShotSpeed, c_playerShotLifetime);
+		}
+		else
+		{
+			gs.ShotTimer += /*$(Variable:iTimeDelta)*/;
+		}
+	}
+	else
+	{
+		gs.ShotTimer = c_playerShootDelay;
+	}
+
+	// Simulate the bullets
+	for (uint i = 0; i < /*$(Variable:MaxBullets)*/; ++i)
+	{
+		if (Bullets[i].State == 0)
+			continue;
+
+		Bullets[i].Lifetime -= /*$(Variable:iTimeDelta)*/;
+		if (Bullets[i].Lifetime < 0.0f)
+		{
+			Bullets[i].State = 0;
+			continue;
+		}
+
+		AttemptMoveBullet(i, gs);
+
+		if (any(Bullets[i].Pos < 0.0f) || any(Bullets[i].Pos > c_RoomTilesF))
+		{
+			Bullets[i].State = 0;
+			continue;
+		}
+	}
+
+	// TODO: have bullets hurt the enemies / player
+
 	// Store game state
 	gameState[0] = gs;
 }
 
 /*
 Shader Resources:
-	Texture map (as SRV)
 	Buffer gameState (as UAV)
+	Buffer Bullets (as UAV)
 */

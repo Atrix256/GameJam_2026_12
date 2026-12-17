@@ -20,13 +20,20 @@ static const float KEY_D     = 68;
 static const float KEY_S     = 83;
 static const float KEY_W     = 87;
 
-// Player Control Settings
+// Gameplay Settings
 static const float c_playerAccel           = 10.0f; // Acceleration, in tiles
 static const float c_playerDecel           = 0.9f;  // A friction percentage
 static const float c_playerMaxSpeed        = 7.0f;  // In tiles per second
 static const float c_playerRadiusRender    = 0.5f;  // In tiles
 static const float c_playerRadiusCollision = 0.2f;  // In tiles
-static const float c_playerBounce          = 0.5f;  // Bounce off obstacles celocity percentage
+static const float c_playerBounce          = 0.5f;  // Bounce off obstacles velocity percentage
+static const float c_playerShootDelay      = 0.3f;  // The time between the player being able to shoot, in seconds, when the mouse button is held down. Else it's as fast as the player can click
+static const float c_playerShotLifetime    = 2.0f;  // In seconds, how long a player shot bullet lives
+static const float c_playerShotSpeed       = 15.0f; // In tiles per second
+
+static const float c_bulletRadiusRender    = 0.25f; // In tiles
+static const float c_bulletRadiusCollision = 0.25f; // In tiles
+static const float c_bulletBounce          = 1.0f;  // Bounce off obstacles velocity percentage
 
 // Other
 
@@ -41,7 +48,7 @@ static const float4 c_minimapColor = float4(0.4f, 0.4f, 0.4f, 0.75f);
 static const float c_teleportTileDist = 0.1f; // In tiles, if the player gets this close to the center of the tile vertically, they teleport
 static const float c_collectGunDist = 0.3f;   // In tiles, how close the player has to be to collect the gun
 
-static const float c_backgroundScrollRate = 0.02f; // In UVs per second
+static const float c_backgroundScrollRate = 0.04f; // In UVs per second
 
 float DegreesToRadians(float deg)
 {

@@ -10,6 +10,13 @@
             "visibility": "User"
         },
         {
+            "name": "MaxBullets",
+            "comment": "For both players and enemies",
+            "type": "Uint",
+            "dflt": "32",
+            "visibility": "User"
+        },
+        {
             "name": "FrameIndex",
             "type": "Uint",
             "dflt": "0"
@@ -45,6 +52,16 @@
                     "buffer": {
                         "type": "Uint"
                     }
+                },
+                {
+                    "name": "Bullets",
+                    "access": "UAV",
+                    "type": "Buffer",
+                    "buffer": {
+                        "typeStruct": {
+                            "name": "Bullet"
+                        }
+                    }
                 }
             ]
         },
@@ -63,12 +80,17 @@
                     }
                 },
                 {
-                    "name": "color",
-                    "access": "UAV",
-                    "type": "Texture"
+                    "name": "Bullets",
+                    "access": "SRV",
+                    "type": "Buffer",
+                    "buffer": {
+                        "typeStruct": {
+                            "name": "Bullet"
+                        }
+                    }
                 },
                 {
-                    "name": "Debug",
+                    "name": "color",
                     "access": "UAV",
                     "type": "Texture"
                 }
@@ -121,7 +143,40 @@
                     "dflt": "In seconds"
                 },
                 {
+                    "name": "ShotTimer",
+                    "type": "Float",
+                    "comment": "How long since the player last shot"
+                },
+                {
                     "name": "Pad2",
+                    "type": "Float"
+                }
+            ]
+        },
+        {
+            "name": "Bullet",
+            "fields": [
+                {
+                    "name": "Pos",
+                    "type": "Float2",
+                    "comment": "The location in the room the bullet is, in tiles"
+                },
+                {
+                    "name": "Velocity",
+                    "type": "Float2"
+                },
+                {
+                    "name": "Lifetime",
+                    "type": "Float",
+                    "comment": "How much longer it can live, in seconds"
+                },
+                {
+                    "name": "State",
+                    "type": "Uint",
+                    "comment": "0 inactive, 1 player owned, 2 enemy owned"
+                },
+                {
+                    "name": "Pad1",
                     "type": "Float2"
                 }
             ]
@@ -139,7 +194,7 @@
                 "name": "Color",
                 "editorPos": [
                     139.0,
-                    98.0
+                    130.0
                 ],
                 "visibility": "Exported",
                 "format": {
@@ -171,13 +226,13 @@
                         "dstPin": "gameState"
                     },
                     {
-                        "srcPin": "color",
-                        "dstNode": "Color",
-                        "dstPin": "resource"
+                        "srcPin": "Bullets",
+                        "dstNode": "Simulate",
+                        "dstPin": "Bullets"
                     },
                     {
-                        "srcPin": "Debug",
-                        "dstNode": "Debug",
+                        "srcPin": "color",
+                        "dstNode": "Color",
                         "dstPin": "resource"
                     }
                 ],
@@ -196,7 +251,7 @@
                 "name": "GameState",
                 "editorPos": [
                     -37.0,
-                    34.0
+                    2.0
                 ],
                 "transient": false,
                 "format": {
@@ -215,6 +270,7 @@
                 ],
                 "linkProperties": [
                     {},
+                    {},
                     {}
                 ],
                 "connections": [
@@ -227,6 +283,11 @@
                         "srcPin": "Keys",
                         "dstNode": "Keys",
                         "dstPin": "resource"
+                    },
+                    {
+                        "srcPin": "Bullets",
+                        "dstNode": "Bullets",
+                        "dstPin": "resource"
                     }
                 ],
                 "shader": {
@@ -235,28 +296,11 @@
             }
         },
         {
-            "resourceTexture": {
-                "name": "Debug",
-                "editorPos": [
-                    139.0,
-                    146.0
-                ],
-                "format": {
-                    "format": "RGBA32_Float"
-                },
-                "size": {
-                    "variable": {
-                        "name": "RenderSize"
-                    }
-                }
-            }
-        },
-        {
             "resourceBuffer": {
                 "name": "Keys",
                 "editorPos": [
                     -37.0,
-                    82.0
+                    50.0
                 ],
                 "transient": false,
                 "format": {
@@ -264,6 +308,26 @@
                 },
                 "count": {
                     "multiply": 512
+                }
+            }
+        },
+        {
+            "resourceBuffer": {
+                "name": "Bullets",
+                "editorPos": [
+                    -37.0,
+                    98.0
+                ],
+                "transient": false,
+                "format": {
+                    "structureType": {
+                        "name": "Bullet"
+                    }
+                },
+                "count": {
+                    "variable": {
+                        "name": "MaxBullets"
+                    }
                 }
             }
         }

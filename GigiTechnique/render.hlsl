@@ -86,6 +86,30 @@ float3 DrawMinimap(uint2 px, uint2 roomTile, in float3 texel)
 	return texel;
 }
 
+float3 DrawBullets(float2 pxTile, float3 texel)
+{
+	for (uint i = 0; i < /*$(Variable:MaxBullets)*/; ++i)
+	{
+		if (Bullets[i].State == 0)
+			continue;
+
+		float4 tint = (Bullets[i].State == 1) ? float4(1.0f, 1.0f, 0.0f, 1.0f) : float4(1.0f, 0.0f, 0.0f, 1.0f);
+
+		float2 uv = ((Bullets[i].Pos - pxTile) / c_bulletRadiusRender) + 0.5f;
+		float2 uvx = uv + float2(1.0f, 0.0f) / float2( /*$(Variable:RenderSize)*/);
+		float2 uvy = uv + float2(0.0f, 1.0f) / float2( /*$(Variable:RenderSize)*/);
+
+		if (all(uv == saturate(uv)))
+		{
+			float4 bulletColor = /*$(Image2DArray:Art/kenney_platformer-art-requests/Tiles/%i.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearClampSampler, float3(uv, 28), uvx-uv, uvy-uv) * tint;
+
+			texel = lerp(texel, bulletColor.rgb, bulletColor.a);
+		}
+	}
+
+	return texel;
+}
+
 /*$(_compute:main)*/(uint3 DTid : SV_DispatchThreadID)
 {
 	// Get the game state
@@ -118,20 +142,22 @@ float3 DrawMinimap(uint2 px, uint2 roomTile, in float3 texel)
 	// Draw the enemies
 	// TODO: this
 
+	// Draw the bullets
+	texel = DrawBullets(tilexyF, texel);
+
 	// Draw the minimap
 	texel = DrawMinimap(px, gs.TileXY, texel);
 
-	Debug[px] = float4(mapPixelStart + uint2(tilexy), mapValue, 1.0f);
+	//Debug[px] = float4(mapPixelStart + uint2(tilexy), mapValue, 1.0f);
 
 	color[px] = float4(LinearToSRGB(texel), 1.0f);
 }
 
 /*
 Shader Resources:
-	Texture map (as SRV)
 	Buffer gameState (as SRV)
+	Buffer Bullets (as SRV)
 	Texture color (as UAV)
-	Texture Debug (as UAV)
 Shader Samplers:
 	linearClampSampler filter: MinMagMipLinear addressmode: Clamp
 	linearWrapSampler filter: MinMagMipLinear addressmode: Wrap
