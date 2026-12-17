@@ -20,13 +20,15 @@ static const float KEY_D     = 68;
 static const float KEY_S     = 83;
 static const float KEY_W     = 87;
 
-// Settings
+// Player Control Settings
 static const float c_playerAccel           = 10.0f; // Acceleration, in tiles
 static const float c_playerDecel           = 0.9f;  // A friction percentage
 static const float c_playerMaxSpeed        = 7.0f;  // In tiles per second
 static const float c_playerRadiusRender    = 0.5f;  // In tiles
 static const float c_playerRadiusCollision = 0.2f;  // In tiles
 static const float c_playerBounce          = 0.5f;  // Bounce off obstacles celocity percentage
+
+// Other
 
 static const float c_terrainCircleRadius = 0.45f;
 static const float c_terrainSquareRadius = 0.5f;
@@ -35,6 +37,9 @@ static const int2 c_minimapPos = int2(20, 10);
 static const int2 c_minimapSize = int2(128, 64);
 static const int2 c_minimapTileModulus = int2(c_MapRooms.x, c_MapRooms.y / 2);
 static const float4 c_minimapColor = float4(0.4f, 0.4f, 0.4f, 0.75f);
+
+static const float c_teleportTileDist = 0.1f; // In tiles, if the player gets this close to the center of the tile vertically, they teleport
+static const float c_collectGunDist = 0.3f;   // In tiles, how close the player has to be to collect the gun
 
 static const float c_backgroundScrollRate = 0.02f; // In UVs per second
 
@@ -74,9 +79,11 @@ struct TileIntersectionType
 	static const int upper_right = 4;
 	static const int square = 5;
 	static const int circle = 6;
+	static const int teleport_tile = 7;
+	static const int collect_gun = 8;
 };
 
-void GetMapTileInfo(in uint mapValue, out uint imageID, out float rotation, out float4 tint, out uint intersectionType)
+void GetMapTileInfo(in uint mapValue, in uint hasLaser, out uint imageID, out float rotation, out float4 tint, out uint intersectionType)
 {
 	tint = float4(1.0f, 1.0f, 1.0f, 1.0f);
 	rotation = 0.0f;
@@ -97,7 +104,26 @@ void GetMapTileInfo(in uint mapValue, out uint imageID, out float rotation, out 
 		case 7: imageID = 14; intersectionType = TileIntersectionType::circle; break;
 
 		// Black cave entrance doorway
-		case 6: imageID = 26; tint = float4(0.0f, 0.0f, 0.0f, 1.0f); break;
+		case 6: imageID = 26; tint = float4(0.0f, 0.0f, 0.0f, 1.0f); intersectionType = TileIntersectionType::teleport_tile; break;
+		// Back cave background
+		case 8: imageID = 26; tint = float4(0.0f, 0.0f, 0.0f, 1.0f); intersectionType = TileIntersectionType::none; break;
+
+		// Collectible laser gun
+		case 9:
+		{
+			if (!hasLaser)
+			{
+				imageID = 27;
+				intersectionType = TileIntersectionType::collect_gun;
+			}
+			else
+			{
+				imageID = 26;
+				tint = float4(0.0f, 0.0f, 0.0f, 1.0f);
+				intersectionType = TileIntersectionType::none;
+			}
+			break;
+		}
 
 		// Unknown tile: make it magenta
 		default: imageID = 26; tint = float4(1.0f, 0.0f, 1.0f, 1.0f); break;

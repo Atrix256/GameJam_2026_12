@@ -28,13 +28,13 @@ float3 DrawBackground(float2 uv, float time)
 	return /*$(Image2D:Art/kenney_skyboxes-space/Skyboxes/skybox-space-nebula.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearWrapSampler, uv, uvx-uv, uvy-uv).rgb;
 }
 
-float3 DrawRoom(uint mapValue, float2 uv, float3 lastColor)
+float3 DrawRoom(uint mapValue, float2 uv, float3 lastColor, Struct_GameState gs)
 {
 	uint imageID;
 	float rotation;
 	float4 tint;
 	uint intersectionType;
-	GetMapTileInfo(mapValue, imageID, rotation, tint, intersectionType);
+	GetMapTileInfo(mapValue, gs.HasLaser, imageID, rotation, tint, intersectionType);
 
 	float2 uvx = uv + float2(c_RoomTilesF.x, 0.0f) / float2( /*$(Variable:RenderSize)*/);
 	float2 uvy = uv + float2(0.0f, c_RoomTilesF.y) / float2( /*$(Variable:RenderSize)*/);
@@ -110,7 +110,7 @@ float3 DrawMinimap(uint2 px, uint2 roomTile, in float3 texel)
 	float3 texel = DrawBackground(screenUV, gs.Time);
 
 	// Draw the room pixels
-	texel = DrawRoom(mapValue, tileuv, texel);
+	texel = DrawRoom(mapValue, tileuv, texel, gs);
 
 	// Draw the player
 	texel = DrawPlayer(tilexyF, gs, texel);

@@ -95,8 +95,12 @@
                     "comment": "The tile coordinates the player is in"
                 },
                 {
+                    "name": "HasLaser",
+                    "type": "Uint"
+                },
+                {
                     "name": "Pad1",
-                    "type": "Uint2"
+                    "type": "Uint"
                 },
                 {
                     "name": "PosXY",

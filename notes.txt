@@ -1,16 +1,16 @@
-* make enemies
 * able to attack (shoot? longer range or more powerful at full health? idk)
- * space bar
+ * left click - only when you have the laser
+* make enemies
 * show health
 * make health pickups
 * die when you run out of health
-* make cave teleport to where you can pick up laser beam.
-* make it so you can't shoot until you get laser from cave
-* make all the settings in shared.hlsli be variables the user can edit?
+* make the player settings in shared.hlsli be variables the user can edit?
 * make more map
 * block off the unfinished map in the final version
+* write instructions - could have a modal dialog to explain.
 * code gen and test for dx12 and webgpu
 * could slide (remove normal vector from movement), and remove normal vector from velocity, instead of bouncing off things
+* get rid of debug texture, don't need or want it
 
 Possible Stretch Goals:
 * audio?
@@ -19,6 +19,7 @@ Possible Stretch Goals:
 * particle effects on crash, hit, enemy death, etc
 * get the actual art from zelda1 - or just improve the art
 * make screen scroll instead of instant room transition
+* put teleportation info into map instead of hard coding it
 
 ============== NAH ==============
 
@@ -32,3 +33,5 @@ Possible Stretch Goals:
 * collision with wall pieces
 * minimap
 * background scrolls over time
+* can collect laser
+* cave entrances can teleport you

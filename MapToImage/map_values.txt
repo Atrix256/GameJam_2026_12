@@ -6,3 +6,5 @@
 5 = diagonal wall (upper right)
 6 = cave entrance hole
 7 = green wall biome rock
+8 = black background (inside cave)
+9 = laser gun

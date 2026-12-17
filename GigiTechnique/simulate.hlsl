@@ -10,8 +10,9 @@ bool KeyPressed(uint key)
 
 void Initialize(inout Struct_GameState gs)
 {
-    gs.TileXY = uint2(7, 0);
-    gs.PosXY = c_RoomTilesF / 2.0f;
+	gs.TileXY = uint2(7, 0);
+	gs.HasLaser = false;
+	gs.PosXY = c_RoomTilesF / 2.0f;
 	gs.Velocity = float2(0.0f, 0.0f);
 	gs.Rotation = 0.0f;
 	gs.Time = 0.0f;
@@ -271,7 +272,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 				float rotation;
 				float4 tint;
 				uint intersectionType;
-				GetMapTileInfo(mapValue, imageID, rotation, tint, intersectionType);
+				GetMapTileInfo(mapValue, gs.HasLaser, imageID, rotation, tint, intersectionType);
 
 				switch(intersectionType)
 				{
@@ -340,6 +341,35 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 							closestHitNormal = hitNormal;
 							closestHitPenetration = hitPenetration;
 						}
+						break;
+					}
+					case TileIntersectionType::teleport_tile:
+					{
+						float2 tileCenter = float2(ix, iy) + 0.5f;
+						float2 playerToTile = tileCenter - gs.PosXY;
+
+						if (abs(playerToTile.y) < c_teleportTileDist)
+						{
+							// TODO: put teleportation info into map, instead of hard coding it here!
+							if (all(gs.TileXY == uint2(7, 0)))
+							{
+								gs.TileXY = uint2(7, 8);
+								gs.PosXY = float2(7.5f, 10.0f);
+							}
+							else if (all(gs.TileXY == uint2(7, 8)))
+							{
+								gs.TileXY = uint2(7, 0);
+								gs.PosXY = float2(4.5f, 2.0f);
+							}
+						}
+						break;
+					}
+					case TileIntersectionType::collect_gun:
+					{
+						float2 tileCenter = float2(ix, iy) + 0.5f;
+						float2 playerToTile = tileCenter - gs.PosXY;
+						if (dot(playerToTile, playerToTile) < c_collectGunDist*c_collectGunDist)
+							gs.HasLaser = true;
 						break;
 					}
 				}
