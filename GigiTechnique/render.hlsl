@@ -58,8 +58,14 @@ float3 DrawPlayer(float2 pxTile, Struct_GameState gs, float3 lastColor)
 
 	if (all(uv == saturate(uv)))
 	{
+		float hpPercent = float(gs.HP) / float(c_playerMaxHP);
+		float4 tint = float4(1.0f, hpPercent, hpPercent, 1.0f);
+
+		if (gs.InvulnTimer > 0.0f)
+			tint.a = (sin(gs.InvulnTimer * 2.0f * c_pi * 4.0f) * 0.5f + 0.5f) * 0.5f + 0.25f;
+
 		float4 texel = /*$(Image2D:Art/kenney_space-shooter-remastered/PNG/playerShip1_green.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearClampSampler, uv, uvx-uv, uvy-uv);
-		return lerp(lastColor, texel.rgb, texel.a);
+		return lerp(lastColor, texel.rgb * tint.rgb, texel.a * tint.a);
 	}
 
 	return lastColor;
@@ -79,6 +85,31 @@ float3 DrawMinimap(uint2 px, uint2 roomTile, in float3 texel)
 
 	if (all(pxTile == (roomTile % c_minimapTileModulus)))
 		texel = float3(0.0f, 1.0f, 0.0f);
+
+	return texel;
+}
+
+float3 DrawHealthbar(uint2 px, Struct_GameState gs, in float3 texel)
+{
+	int2 relpx = int2(px) - c_healthBarPos;
+	if (any(relpx < 0) || any(relpx >= c_healthBarSize))
+		return texel;
+
+	texel = lerp(texel, float3(c_minimapColor.rgb), c_minimapColor.a);
+	float hpPercent = float(gs.HP) / float(c_playerMaxHP);
+
+	float xPercent = float(relpx.x) / float(c_healthBarSize.x);
+	if (xPercent < hpPercent)
+		texel = float3(1.0f, 0.0f, 0.0f);
+
+/*
+	uint2 pxTile = floor(float2(relpx) * c_minimapTileModulus / float2(c_minimapSize));
+	pxTile = pxTile % c_minimapTileModulus;
+	pxTile.y = c_minimapTileModulus.y - pxTile.y - 1;
+
+	if (all(pxTile == (roomTile % c_minimapTileModulus)))
+		texel = float3(0.0f, 1.0f, 0.0f);
+*/
 
 	return texel;
 }
@@ -175,14 +206,14 @@ float3 DrawEnemies(float2 pxTile, float3 texel)
 	// Draw the player
 	texel = DrawPlayer(tilexyF, gs, texel);
 
-	// Draw the enemies
-	// TODO: this
-
 	// Draw the bullets
 	texel = DrawBullets(tilexyF, texel);
 
 	// Draw the minimap
 	texel = DrawMinimap(px, gs.TileXY, texel);
+
+	// Draw the heath bar
+	texel = DrawHealthbar(px, gs, texel);
 
 	color[px] = float4(LinearToSRGB(texel), 1.0f);
 }

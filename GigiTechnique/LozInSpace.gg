@@ -175,8 +175,16 @@
                     "comment": "How long since the player last shot"
                 },
                 {
-                    "name": "Pad1",
+                    "name": "HP",
+                    "type": "Uint"
+                },
+                {
+                    "name": "InvulnTimer",
                     "type": "Float"
+                },
+                {
+                    "name": "Pad1",
+                    "type": "Float3"
                 }
             ]
         },

@@ -63,6 +63,17 @@ void OnNewRoomEntered(inout Struct_GameState gs)
 	SpawnEnemies(gs);
 }
 
+void OnPlayerHit(inout Struct_GameState gs)
+{
+	if (gs.InvulnTimer > 0.0f)
+		return;
+
+	if (gs.HP > 0)
+		gs.HP--;
+
+	gs.InvulnTimer = c_playerInvulnTimer;
+}
+
 void Initialize(inout Struct_GameState gs)
 {
 	gs.TileXY = uint2(7, 0);
@@ -73,6 +84,8 @@ void Initialize(inout Struct_GameState gs)
 	gs.Time = 0.0f;
 	gs.ShotTimer = 0.0f;
 	gs.RNGSeed = HashInit(uint3(0xcafe, 0xbeef, 0x1337));
+	gs.HP = c_playerMaxHP;
+	gs.InvulnTimer = 0.0f;
 	OnNewRoomEntered(gs);
 }
 
@@ -512,7 +525,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 	gs.PosXY = clamp(gs.PosXY, float2(0.0f, 0.0f), c_RoomTilesF);
 }
 
-void AttemptMoveBullet(int index, in Struct_GameState gs)
+void AttemptMoveBullet(int index, inout Struct_GameState gs)
 {
 	float2 moveVec = Bullets[index].Velocity * /*$(Variable:iTimeDelta)*/;
 
@@ -630,21 +643,36 @@ void AttemptMoveBullet(int index, in Struct_GameState gs)
 			Bullets[index].Velocity = reflect(Bullets[index].Velocity, closestHitNormal) * c_bulletBounce;
 	}
 
-	// If the bullet is player owned and is going to hit any enemies, damage the enemy, and destroy the bullet
-	for (uint enemyIndex = 0; enemyIndex < /*$(Variable:MaxEnemies)*/; ++enemyIndex)
+	// Friendly bullets damage enemies 
+	if (Bullets[index].State == 1)
 	{
-		if (Enemies[enemyIndex].Type == 0 || Bullets[index].State != 1)
-			continue;
+		for (uint enemyIndex = 0; enemyIndex < /*$(Variable:MaxEnemies)*/; ++enemyIndex)
+		{
+			if (Enemies[enemyIndex].Type == 0)
+				continue;
 
+			float hitT;
+			float2 hitNormal;
+			float hitPenetration;
+			if (RayVsDisk(Bullets[index].Pos, moveVec, Enemies[enemyIndex].Pos, c_enemyRadiusCollision + c_bulletRadiusCollision, hitT, hitNormal, hitPenetration))
+			{
+				Bullets[index].State = 0;
+				if (Enemies[enemyIndex].HP > 0)
+					Enemies[enemyIndex].HP--;
+				break;
+			}
+		}
+	}
+	// Enemy bullets damage the player
+	else
+	{
 		float hitT;
 		float2 hitNormal;
 		float hitPenetration;
-		if (RayVsDisk(Bullets[index].Pos, moveVec, Enemies[enemyIndex].Pos, c_enemyRadiusCollision + c_bulletRadiusCollision, hitT, hitNormal, hitPenetration))
+		if (RayVsDisk(Bullets[index].Pos, moveVec, gs.PosXY, c_playerRadiusCollision + c_bulletRadiusCollision, hitT, hitNormal, hitPenetration))
 		{
 			Bullets[index].State = 0;
-			if (Enemies[enemyIndex].HP > 0)
-				Enemies[enemyIndex].HP--;
-			break;
+			OnPlayerHit(gs);
 		}
 	}
 
@@ -868,7 +896,7 @@ void SimulateEnemy(inout Struct_Enemy enemy, in Struct_GameState gs)
 {
 	// Initialize state
 	Struct_GameState gs = gameState[0];
-	if (/*$(Variable:FrameIndex)*/ == 0)
+	if (/*$(Variable:FrameIndex)*/ == 0 || gs.HP == 0)
 		Initialize(gs);
 
 	// Get input
@@ -959,6 +987,9 @@ void SimulateEnemy(inout Struct_Enemy enemy, in Struct_GameState gs)
 	// Simulate the enemies
 	for (uint i = 0; i < /*$(Variable:MaxEnemies)*/; ++i)
 		SimulateEnemy(Enemies[i], gs);
+
+	// reduce invuln timer
+	gs.InvulnTimer = max(gs.InvulnTimer - /*$(Variable:iTimeDelta)*/, 0.0f);
 
 	// Store game state
 	gameState[0] = gs;

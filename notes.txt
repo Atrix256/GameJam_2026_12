@@ -1,14 +1,12 @@
 enemies:
 * they hurt the player when the player runs into them (maybe just an overlap test between player and enemies each frame?)
-* bullets also need to hurt the player
-* on damage, player flashes for an invincibility timer amount of time
 
 * moving from room 6_0 to 7_0, you can get stuck. why doesn't it push you out? maybe check it out in pix
 * a button to unstick you - maybe a button in the UI. puts you in the center of the room
 
-* increase resolution?
-* show health
-* make health pickups
+* increase resolution of screen?
+* show health - or a health bar
+* make health pickups (maybe not)
 * die (reset) when you run out of health
 * make the player settings in shared.hlsli be variables the user can edit?
 * make more map, and put down more enemies
@@ -16,6 +14,15 @@ enemies:
 * write instructions - could have a modal dialog to explain.
 * code gen and test for dx12 and webgpu
 * make a goal? like go to the 1st dungeon or something.
+* could make a red strobing vignette as you get more damaged
+
+* plan presentation. write out a script, practice it?
+ * show how the map is made. txt files making a png.
+ * show gigi editor - one cs doing sim, one cs doing render
+ * show editor - play, and also viewing the contents of buffers.
+ * show shader stuff?
+ ! full power of graphics programmer in a no code way.
+ * show dx12 and webgpu.
 
 Possible Stretch Goals:
 * audio?

@@ -32,6 +32,8 @@ static const float c_playerBounce          = 0.5f;  // Bounce off obstacles velo
 static const float c_playerShootDelay      = 0.3f;  // The time between the player being able to shoot, in seconds, when the mouse button is held down. Else it's as fast as the player can click
 static const float c_playerShotLifetime    = 2.0f;  // In seconds, how long a player shot bullet lives
 static const float c_playerShotSpeed       = 15.0f; // In tiles per second
+static const uint  c_playerMaxHP           = 6;
+static const float c_playerInvulnTimer     = 1.0f;  // In seconds
 
 static const float c_bulletRadiusRender    = 0.2f; // In tiles
 static const float c_bulletRadiusCollision = c_bulletRadiusRender / 4.0f; // In tiles
@@ -56,6 +58,9 @@ static const int2 c_minimapPos = int2(20, 10);
 static const int2 c_minimapSize = int2(128, 64);
 static const int2 c_minimapTileModulus = int2(c_MapRooms.x, c_MapRooms.y / 2);
 static const float4 c_minimapColor = float4(0.4f, 0.4f, 0.4f, 0.75f);
+
+static const int2 c_healthBarSize = int2(256, 32);
+static const int2 c_healthBarPos = int2(1024 - c_healthBarSize.x - 20, 10);
 
 static const float c_teleportTileDist = 0.1f; // In tiles, if the player gets this close to the center of the tile vertically, they teleport
 static const float c_collectGunDist = 0.3f;   // In tiles, how close the player has to be to collect the gun
