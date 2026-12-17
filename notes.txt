@@ -1,4 +1,3 @@
-! move the GitHub folder into p4.
 * shorter range bullets when not at full health
 * make enemies
 * show health
@@ -26,6 +25,8 @@ Possible Stretch Goals:
  * actually maybe not. i don't think any roguelike works that way
 
 * could slide (remove normal vector from movement), and remove normal vector from velocity, instead of bouncing off things
+
+* fixed size time step (time bucketing)
 
 
 ============== DONE ==============

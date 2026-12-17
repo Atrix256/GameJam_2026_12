@@ -31,8 +31,8 @@ static const float c_playerShootDelay      = 0.3f;  // The time between the play
 static const float c_playerShotLifetime    = 2.0f;  // In seconds, how long a player shot bullet lives
 static const float c_playerShotSpeed       = 15.0f; // In tiles per second
 
-static const float c_bulletRadiusRender    = 0.25f; // In tiles
-static const float c_bulletRadiusCollision = 0.25f; // In tiles
+static const float c_bulletRadiusRender    = 0.2f; // In tiles
+static const float c_bulletRadiusCollision = c_bulletRadiusRender / 4.0f; // In tiles
 static const float c_bulletBounce          = 1.0f;  // Bounce off obstacles velocity percentage
 
 // Other
