@@ -17,6 +17,13 @@
             "visibility": "User"
         },
         {
+            "name": "MaxEnemies",
+            "comment": "Maximum number of enemies that can exist",
+            "type": "Uint",
+            "dflt": "32",
+            "visibility": "User"
+        },
+        {
             "name": "FrameIndex",
             "type": "Uint",
             "dflt": "0"
@@ -62,6 +69,16 @@
                             "name": "Bullet"
                         }
                     }
+                },
+                {
+                    "name": "Enemies",
+                    "access": "UAV",
+                    "type": "Buffer",
+                    "buffer": {
+                        "typeStruct": {
+                            "name": "Enemy"
+                        }
+                    }
                 }
             ]
         },
@@ -69,6 +86,11 @@
             "name": "Render",
             "fileName": "render.hlsl",
             "resources": [
+                {
+                    "name": "color",
+                    "access": "UAV",
+                    "type": "Texture"
+                },
                 {
                     "name": "gameState",
                     "access": "SRV",
@@ -90,9 +112,14 @@
                     }
                 },
                 {
-                    "name": "color",
-                    "access": "UAV",
-                    "type": "Texture"
+                    "name": "Enemies",
+                    "access": "SRV",
+                    "type": "Buffer",
+                    "buffer": {
+                        "typeStruct": {
+                            "name": "Enemy"
+                        }
+                    }
                 }
             ],
             "samplers": [
@@ -121,7 +148,7 @@
                     "type": "Uint"
                 },
                 {
-                    "name": "Pad1",
+                    "name": "RNGSeed",
                     "type": "Uint"
                 },
                 {
@@ -148,7 +175,7 @@
                     "comment": "How long since the player last shot"
                 },
                 {
-                    "name": "Pad2",
+                    "name": "Pad1",
                     "type": "Float"
                 }
             ]
@@ -180,11 +207,50 @@
                     "type": "Float2"
                 }
             ]
+        },
+        {
+            "name": "Enemy",
+            "fields": [
+                {
+                    "name": "Type",
+                    "type": "Uint",
+                    "comment": "0 means none"
+                },
+                {
+                    "name": "Pos",
+                    "type": "Float2",
+                    "comment": "In tiles"
+                },
+                {
+                    "name": "State",
+                    "type": "Uint"
+                },
+                {
+                    "name": "StateTimer",
+                    "type": "Float"
+                },
+                {
+                    "name": "RNGSeed",
+                    "type": "Uint"
+                },
+                {
+                    "name": "Rotation",
+                    "type": "Float"
+                },
+                {
+                    "name": "Pad1",
+                    "type": "Float"
+                }
+            ]
         }
     ],
     "fileCopies": [
         {
             "fileName": "shared.hlsli",
+            "type": "Shader"
+        },
+        {
+            "fileName": "PCG.hlsli",
             "type": "Shader"
         }
     ],
@@ -194,7 +260,7 @@
                 "name": "Color",
                 "editorPos": [
                     139.0,
-                    130.0
+                    -14.0
                 ],
                 "visibility": "Exported",
                 "format": {
@@ -212,14 +278,20 @@
                 "name": "Render",
                 "editorPos": [
                     309.0,
-                    50.0
+                    34.0
                 ],
                 "linkProperties": [
+                    {},
                     {},
                     {},
                     {}
                 ],
                 "connections": [
+                    {
+                        "srcPin": "color",
+                        "dstNode": "Color",
+                        "dstPin": "resource"
+                    },
                     {
                         "srcPin": "gameState",
                         "dstNode": "Simulate",
@@ -231,9 +303,9 @@
                         "dstPin": "Bullets"
                     },
                     {
-                        "srcPin": "color",
-                        "dstNode": "Color",
-                        "dstPin": "resource"
+                        "srcPin": "Enemies",
+                        "dstNode": "Simulate",
+                        "dstPin": "Enemies"
                     }
                 ],
                 "shader": {
@@ -271,6 +343,7 @@
                 "linkProperties": [
                     {},
                     {},
+                    {},
                     {}
                 ],
                 "connections": [
@@ -287,6 +360,11 @@
                     {
                         "srcPin": "Bullets",
                         "dstNode": "Bullets",
+                        "dstPin": "resource"
+                    },
+                    {
+                        "srcPin": "Enemies",
+                        "dstNode": "Enemies",
                         "dstPin": "resource"
                     }
                 ],
@@ -327,6 +405,26 @@
                 "count": {
                     "variable": {
                         "name": "MaxBullets"
+                    }
+                }
+            }
+        },
+        {
+            "resourceBuffer": {
+                "name": "Enemies",
+                "editorPos": [
+                    -37.0,
+                    146.0
+                ],
+                "transient": false,
+                "format": {
+                    "structureType": {
+                        "name": "Enemy"
+                    }
+                },
+                "count": {
+                    "variable": {
+                        "name": "MaxEnemies"
                     }
                 }
             }

@@ -28,22 +28,19 @@ float3 DrawBackground(float2 uv, float time)
 	return /*$(Image2D:Art/kenney_skyboxes-space/Skyboxes/skybox-space-nebula.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearWrapSampler, uv, uvx-uv, uvy-uv).rgb;
 }
 
-float3 DrawRoom(uint mapValue, float2 uv, float3 lastColor, Struct_GameState gs)
+float3 DrawRoomTile(uint mapValue, float2 uv, float3 lastColor, Struct_GameState gs)
 {
-	uint imageID;
-	float rotation;
-	float4 tint;
-	uint intersectionType;
-	GetMapTileInfo(mapValue, gs.HasLaser, imageID, rotation, tint, intersectionType);
+	MapTileInfo tileInfo;
+	GetMapTileInfo(mapValue, gs.HasLaser, tileInfo);
 
 	float2 uvx = uv + float2(c_RoomTilesF.x, 0.0f) / float2( /*$(Variable:RenderSize)*/);
 	float2 uvy = uv + float2(0.0f, c_RoomTilesF.y) / float2( /*$(Variable:RenderSize)*/);
 
-	uv = RotateUV(uv, rotation);
-	uvx = RotateUV(uvx, rotation);
-	uvy = RotateUV(uvy, rotation);
+	uv = RotateUV(uv, tileInfo.rotation);
+	uvx = RotateUV(uvx, tileInfo.rotation);
+	uvy = RotateUV(uvy, tileInfo.rotation);
 
-	float4 texel = /*$(Image2DArray:Art/kenney_platformer-art-requests/Tiles/%i.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearClampSampler, float3(uv, imageID), uvx-uv, uvy-uv) * tint;
+	float4 texel = /*$(Image2DArray:Art/kenney_platformer-art-requests/Tiles/%i.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearClampSampler, float3(uv, tileInfo.imageID), uvx-uv, uvy-uv) * tileInfo.tint;
 
 	return lerp(lastColor, texel.rgb, texel.a);
 }
@@ -110,6 +107,38 @@ float3 DrawBullets(float2 pxTile, float3 texel)
 	return texel;
 }
 
+float3 DrawEnemies(float2 pxTile, float3 texel)
+{
+	for (uint i = 0; i < /*$(Variable:MaxEnemies)*/; ++i)
+	{
+		if (Enemies[i].Type == 0)
+			continue;
+
+		float2 uv = ((Enemies[i].Pos - pxTile) / c_enemyRadiusRender) + 0.5f;
+		float2 uvx = uv + float2(1.0f, 0.0f) / float2( /*$(Variable:RenderSize)*/);
+		float2 uvy = uv + float2(0.0f, 1.0f) / float2( /*$(Variable:RenderSize)*/);
+
+		uv = RotateUV(uv, Enemies[i].Rotation);
+		uvx = RotateUV(uvx, Enemies[i].Rotation);
+		uvy = RotateUV(uvy, Enemies[i].Rotation);
+
+		switch(Enemies[i].Type)
+		{
+			case MonsterType::ufo:
+			{
+				if (all(uv == saturate(uv)))
+				{
+					float4 enemyColor = /*$(Image2D:Art/kenney_space-shooter-remastered/PNG/ufoRed.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearClampSampler, uv, uvx-uv, uvy-uv);
+					texel = lerp(texel, enemyColor.rgb, enemyColor.a);
+				}
+				break;
+			}
+		}
+	}
+
+	return texel;
+}
+
 /*$(_compute:main)*/(uint3 DTid : SV_DispatchThreadID)
 {
 	// Get the game state
@@ -134,7 +163,10 @@ float3 DrawBullets(float2 pxTile, float3 texel)
 	float3 texel = DrawBackground(screenUV, gs.Time);
 
 	// Draw the room pixels
-	texel = DrawRoom(mapValue, tileuv, texel, gs);
+	texel = DrawRoomTile(mapValue, tileuv, texel, gs);
+
+	// Draw the enemies
+	texel = DrawEnemies(tilexyF, texel);
 
 	// Draw the player
 	texel = DrawPlayer(tilexyF, gs, texel);
@@ -148,16 +180,15 @@ float3 DrawBullets(float2 pxTile, float3 texel)
 	// Draw the minimap
 	texel = DrawMinimap(px, gs.TileXY, texel);
 
-	//Debug[px] = float4(mapPixelStart + uint2(tilexy), mapValue, 1.0f);
-
 	color[px] = float4(LinearToSRGB(texel), 1.0f);
 }
 
 /*
 Shader Resources:
+	Texture color (as UAV)
 	Buffer gameState (as SRV)
 	Buffer Bullets (as SRV)
-	Texture color (as UAV)
+	Buffer Enemies (as SRV)
 Shader Samplers:
 	linearClampSampler filter: MinMagMipLinear addressmode: Clamp
 	linearWrapSampler filter: MinMagMipLinear addressmode: Wrap

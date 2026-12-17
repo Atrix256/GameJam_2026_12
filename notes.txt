@@ -1,13 +1,21 @@
+enemies:
+* they die when shot. (or take damage and darken when damaged, and disappear when dead?)
+* they spawn bullets periodically in one of the states.
+* they hurt the player when the player runs into them
+* on damage, player flashes for an invincibility timer amount of time
+
+* moving from room 6_0 to 7_0, you can get stuck. why doesn't it push you out? maybe check it out in pix
+
 * shorter range bullets when not at full health
-* make enemies
 * show health
 * make health pickups
 * die (reset) when you run out of health
 * make the player settings in shared.hlsli be variables the user can edit?
-* make more map
+* make more map, and put down more enemies
 * block off the unfinished map in the final version
 * write instructions - could have a modal dialog to explain.
 * code gen and test for dx12 and webgpu
+* a button to unstick you - maybe a button in the UI. puts you in the center of the room
 
 Possible Stretch Goals:
 * audio?
@@ -17,6 +25,7 @@ Possible Stretch Goals:
 * get the actual art from zelda1 - or just improve the art
 * make screen scroll instead of instant room transition
 * put teleportation info into map instead of hard coding it
+* could make bullets alpha fade out near the end of their life
 
 ============== NAH ==============
 

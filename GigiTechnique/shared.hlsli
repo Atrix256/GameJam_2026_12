@@ -35,6 +35,12 @@ static const float c_bulletRadiusRender    = 0.2f; // In tiles
 static const float c_bulletRadiusCollision = c_bulletRadiusRender / 4.0f; // In tiles
 static const float c_bulletBounce          = 1.0f;  // Bounce off obstacles velocity percentage
 
+static const float c_enemyRadiusRender     = 0.5f; // In tiles
+static const float c_enemyRadiusCollision  = 0.3f; // In tiles
+
+static const float c_ufoSpeed              = 5.0f; // In tiles per second
+static const float c_ufoRotationSpeed      = 1.0f; // Radians per second.
+
 // Other
 
 static const float c_terrainCircleRadius = 0.45f;
@@ -90,49 +96,68 @@ struct TileIntersectionType
 	static const int collect_gun = 8;
 };
 
-void GetMapTileInfo(in uint mapValue, in uint hasLaser, out uint imageID, out float rotation, out float4 tint, out uint intersectionType)
+struct MonsterType
 {
-	tint = float4(1.0f, 1.0f, 1.0f, 1.0f);
-	rotation = 0.0f;
-	imageID = 0;
-	intersectionType = TileIntersectionType::none;
+	static const int none = 0;
+	static const int ufo = 1;
+};
+
+struct MapTileInfo
+{
+	uint imageID;
+	float rotation;
+	float4 tint;
+	uint intersectionType;
+	uint spawnMonsterType;
+};
+
+void GetMapTileInfo(in uint mapValue, in uint hasLaser, out MapTileInfo tileInfo)
+{
+	tileInfo.imageID = 0;
+	tileInfo.rotation = 0.0f;
+	tileInfo.tint = float4(1.0f, 1.0f, 1.0f, 1.0f);
+	tileInfo.intersectionType = TileIntersectionType::none;
+	tileInfo.spawnMonsterType = MonsterType::none;
 
 	switch(mapValue)
 	{
 		// empty space, don't do anything
-		case 0: imageID = 26; tint = float4(0.0f, 0.0f, 0.0f, 0.0f); break;
+		case 0: tileInfo.imageID = 26; tileInfo.tint = float4(0.0f, 0.0f, 0.0f, 0.0f); break;
 
 		// Brown cave images
-		case 1: imageID = 1; intersectionType = TileIntersectionType::square; break; // Solid
-		case 2: imageID = 0; intersectionType = TileIntersectionType::lower_right; rotation = DegreesToRadians(270.0f); break;  // diagonal - lower right
-		case 3: imageID = 0; intersectionType = TileIntersectionType::lower_left; rotation = DegreesToRadians(180.0f); break;  // diagonal - lower left
-		case 4: imageID = 0; intersectionType = TileIntersectionType::upper_left; rotation = DegreesToRadians( 90.0f); break;  // diagonal - upper left
-		case 5: imageID = 0; intersectionType = TileIntersectionType::upper_right; rotation = DegreesToRadians(  0.0f); break;  // diagonal - upper right
-		case 7: imageID = 14; intersectionType = TileIntersectionType::circle; break;
+		case 1: tileInfo.imageID =  1; tileInfo.intersectionType = TileIntersectionType::square; break; // Solid
+		case 2: tileInfo.imageID =  0; tileInfo.intersectionType = TileIntersectionType::lower_right; tileInfo.rotation = DegreesToRadians(270.0f); break;  // diagonal - lower right
+		case 3: tileInfo.imageID =  0; tileInfo.intersectionType = TileIntersectionType::lower_left ; tileInfo.rotation = DegreesToRadians(180.0f); break;  // diagonal - lower left
+		case 4: tileInfo.imageID =  0; tileInfo.intersectionType = TileIntersectionType::upper_left ; tileInfo.rotation = DegreesToRadians( 90.0f); break;  // diagonal - upper left
+		case 5: tileInfo.imageID =  0; tileInfo.intersectionType = TileIntersectionType::upper_right; tileInfo.rotation = DegreesToRadians(  0.0f); break;  // diagonal - upper right
+		case 7: tileInfo.imageID = 14; tileInfo.intersectionType = TileIntersectionType::circle; break;
 
 		// Black cave entrance doorway
-		case 6: imageID = 26; tint = float4(0.0f, 0.0f, 0.0f, 1.0f); intersectionType = TileIntersectionType::teleport_tile; break;
+		case 6: tileInfo.imageID = 26; tileInfo.tint = float4(0.0f, 0.0f, 0.0f, 1.0f); tileInfo.intersectionType = TileIntersectionType::teleport_tile; break;
 		// Back cave background
-		case 8: imageID = 26; tint = float4(0.0f, 0.0f, 0.0f, 1.0f); intersectionType = TileIntersectionType::none; break;
+		case 8: tileInfo.imageID = 26; tileInfo.tint = float4(0.0f, 0.0f, 0.0f, 1.0f); tileInfo.intersectionType = TileIntersectionType::none; break;
 
 		// Collectible laser gun
 		case 9:
 		{
 			if (!hasLaser)
 			{
-				imageID = 27;
-				intersectionType = TileIntersectionType::collect_gun;
+				tileInfo.imageID = 27;
+				tileInfo.intersectionType = TileIntersectionType::collect_gun;
 			}
 			else
 			{
-				imageID = 26;
-				tint = float4(0.0f, 0.0f, 0.0f, 1.0f);
-				intersectionType = TileIntersectionType::none;
+				tileInfo.imageID = 26;
+				tileInfo.tint = float4(0.0f, 0.0f, 0.0f, 1.0f);
+				tileInfo.intersectionType = TileIntersectionType::none;
 			}
 			break;
 		}
 
+		// UFO monster
+		case 10: tileInfo.spawnMonsterType = MonsterType::ufo; tileInfo.imageID = 26; tileInfo.tint = float4(0.0f, 0.0f, 0.0f, 0.0f); break;
+
 		// Unknown tile: make it magenta
-		default: imageID = 26; tint = float4(1.0f, 0.0f, 1.0f, 1.0f); break;
+		default: tileInfo.imageID = 26; tileInfo.tint = float4(1.0f, 0.0f, 1.0f, 1.0f); break;
 	}
 }

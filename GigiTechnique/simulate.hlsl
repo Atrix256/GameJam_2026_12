@@ -1,4 +1,5 @@
 #include "shared.hlsli"
+#include "PCG.hlsli"
 
 // Unnamed technique, shader Simulate
 /*$(ShaderResources)*/
@@ -17,6 +18,49 @@ void ClearBullets()
 	}
 }
 
+void SpawnEnemies(inout Struct_GameState gs)
+{
+	// First set the enemies to type none
+	for (uint i = 0; i < /*$(Variable:MaxEnemies)*/; ++i)
+		Enemies[i].Type = 0;
+
+	// Loop through the room tiles and spawn any enemies that we are supposed to spawn
+	uint2 tileCoord = gs.TileXY;
+	tileCoord.y = c_MapRooms.y - tileCoord.y - 1;
+	uint2 mapPixelStart = tileCoord * c_RoomTiles;
+
+	uint nextEnemyIndex = 0;
+	for (int iy = 0; iy < c_RoomTiles.y; ++iy)
+	{
+		for (int ix = 0; ix < c_RoomTiles.x; ++ix)
+		{
+			// Get the info about this tile
+			uint mapValue = /*$(Image2D:map.png:R8_UINT:uint:false:false)*/[mapPixelStart + uint2(ix, iy)];
+			MapTileInfo tileInfo;
+			GetMapTileInfo(mapValue, gs.HasLaser, tileInfo);
+
+			// Spawn a monster if we should
+			if (tileInfo.spawnMonsterType == MonsterType::none)
+				continue;
+
+			Enemies[nextEnemyIndex].Type = tileInfo.spawnMonsterType;
+			Enemies[nextEnemyIndex].Pos = float2(ix, iy) + 0.5f;
+			Enemies[nextEnemyIndex].State = 0;
+			Enemies[nextEnemyIndex].StateTimer = -1.0f;
+			Enemies[nextEnemyIndex].RNGSeed = HashPCG(gs.RNGSeed);
+			Enemies[nextEnemyIndex].Rotation = 0.0f;
+
+			nextEnemyIndex++;
+		}
+	}
+}
+
+void OnNewRoomEntered(inout Struct_GameState gs)
+{
+	ClearBullets();
+	SpawnEnemies(gs);
+}
+
 void Initialize(inout Struct_GameState gs)
 {
 	gs.TileXY = uint2(7, 0);
@@ -26,7 +70,8 @@ void Initialize(inout Struct_GameState gs)
 	gs.Rotation = 0.0f;
 	gs.Time = 0.0f;
 	gs.ShotTimer = 0.0f;
-	ClearBullets();
+	gs.RNGSeed = HashInit(uint3(0xcafe, 0xbeef, 0x1337));
+	OnNewRoomEntered(gs);
 }
 
 // if p and radius is in tiles, returns the minxy and maxxy of the tiles this circle overlaps with
@@ -279,13 +324,10 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 				uint mapValue = /*$(Image2D:map.png:R8_UINT:uint:false:false)*/[mapPixelStart + uint2(ix, iy)];
 
 				// Get the info about this tile
-				uint imageID;
-				float rotation;
-				float4 tint;
-				uint intersectionType;
-				GetMapTileInfo(mapValue, gs.HasLaser, imageID, rotation, tint, intersectionType);
+				MapTileInfo tileInfo;
+				GetMapTileInfo(mapValue, gs.HasLaser, tileInfo);
 
-				switch(intersectionType)
+				switch(tileInfo.intersectionType)
 				{
 					case TileIntersectionType::none: break;
 					case TileIntersectionType::circle:
@@ -315,9 +357,9 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 					{
 						// The solid triangle's right angle is in the corner opposite the empty space
 						float2 rightAngleCorner = float2(0.0f, 0.0f); // lower_right
-						if (intersectionType == TileIntersectionType::lower_left)  rightAngleCorner = float2(1.0f, 0.0f);
-						if (intersectionType == TileIntersectionType::upper_left)  rightAngleCorner = float2(1.0f, 1.0f);
-						if (intersectionType == TileIntersectionType::upper_right) rightAngleCorner = float2(0.0f, 1.0f);
+						if (tileInfo.intersectionType == TileIntersectionType::lower_left)  rightAngleCorner = float2(1.0f, 0.0f);
+						if (tileInfo.intersectionType == TileIntersectionType::upper_left)  rightAngleCorner = float2(1.0f, 1.0f);
+						if (tileInfo.intersectionType == TileIntersectionType::upper_right) rightAngleCorner = float2(0.0f, 1.0f);
 
 						float hitT = 0.0f;
 						float2 hitNormal = float2(0.0f, 0.0f);
@@ -366,13 +408,13 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 							{
 								gs.TileXY = uint2(7, 8);
 								gs.PosXY = float2(7.5f, 10.0f);
-								ClearBullets();
+								OnNewRoomEntered(gs);
 							}
 							else if (all(gs.TileXY == uint2(7, 8)))
 							{
 								gs.TileXY = uint2(7, 0);
 								gs.PosXY = float2(4.5f, 2.0f);
-								ClearBullets();
+								OnNewRoomEntered(gs);
 							}
 						}
 						break;
@@ -410,7 +452,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 		{
 			gs.TileXY.x--;
 			gs.PosXY.x = c_RoomTilesF.x - 0.3f;
-			ClearBullets();
+			OnNewRoomEntered(gs);
 		}
 		else
 		{
@@ -425,7 +467,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 		{
 			gs.TileXY.x++;
 			gs.PosXY.x = 0.3f;
-			ClearBullets();
+			OnNewRoomEntered(gs);
 		}
 		else
 		{
@@ -441,7 +483,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 		{
 			gs.TileXY.y++;
 			gs.PosXY.y = c_RoomTilesF.y - 0.3f;
-			ClearBullets();
+			OnNewRoomEntered(gs);
 		}
 		else
 		{
@@ -456,7 +498,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 		{
 			gs.TileXY.y--;
 			gs.PosXY.y = 0.3f;
-			ClearBullets();
+			OnNewRoomEntered(gs);
 		}
 		else
 		{
@@ -499,13 +541,10 @@ void AttemptMoveBullet(int index, in Struct_GameState gs)
 				uint mapValue = /*$(Image2D:map.png:R8_UINT:uint:false:false)*/[mapPixelStart + uint2(ix, iy)];
 
 				// Get the info about this tile
-				uint imageID;
-				float rotation;
-				float4 tint;
-				uint intersectionType;
-				GetMapTileInfo(mapValue, gs.HasLaser, imageID, rotation, tint, intersectionType);
+				MapTileInfo tileInfo;
+				GetMapTileInfo(mapValue, gs.HasLaser, tileInfo);
 
-				switch(intersectionType)
+				switch(tileInfo.intersectionType)
 				{
 					case TileIntersectionType::none: break;
 					case TileIntersectionType::circle:
@@ -535,9 +574,9 @@ void AttemptMoveBullet(int index, in Struct_GameState gs)
 					{
 						// The solid triangle's right angle is in the corner opposite the empty space
 						float2 rightAngleCorner = float2(0.0f, 0.0f); // lower_right
-						if (intersectionType == TileIntersectionType::lower_left)  rightAngleCorner = float2(1.0f, 0.0f);
-						if (intersectionType == TileIntersectionType::upper_left)  rightAngleCorner = float2(1.0f, 1.0f);
-						if (intersectionType == TileIntersectionType::upper_right) rightAngleCorner = float2(0.0f, 1.0f);
+						if (tileInfo.intersectionType == TileIntersectionType::lower_left)  rightAngleCorner = float2(1.0f, 0.0f);
+						if (tileInfo.intersectionType == TileIntersectionType::upper_left)  rightAngleCorner = float2(1.0f, 1.0f);
+						if (tileInfo.intersectionType == TileIntersectionType::upper_right) rightAngleCorner = float2(0.0f, 1.0f);
 
 						float hitT = 0.0f;
 						float2 hitNormal = float2(0.0f, 0.0f);
@@ -593,6 +632,125 @@ void AttemptMoveBullet(int index, in Struct_GameState gs)
 	Bullets[index].Pos += moveVec;
 }
 
+void AttemptMoveEnemy(inout Struct_Enemy enemy, in Struct_GameState gs, in float2 moveVec)
+{
+	// Collision detection and response
+	{
+		// Get the tile AABB of the motion
+		int4 srcAABB = TileAABB(enemy.Pos, c_enemyRadiusCollision);
+		int4 destAABB = TileAABB(enemy.Pos + moveVec, c_enemyRadiusCollision);
+		int4 moveAABB = combineAABB(srcAABB, destAABB);
+
+		float moveVegMag = length(moveVec);
+		float2 moveVecHat = moveVegMag > 0.0f ? moveVec / moveVegMag : float2(0.0f, 0.0f);
+
+		uint2 tileCoord = gs.TileXY;
+		tileCoord.y = c_MapRooms.y - tileCoord.y - 1;
+		uint2 mapPixelStart = tileCoord * c_RoomTiles;
+
+		// loop through the tiles and look for collisions
+		bool hitObject = false;
+		float closestHitT = moveVegMag;
+		float2 closestHitNormal = float2(0.0f, 0.0f);
+		float closestHitPenetration = 0.0f;
+		for (int iy = moveAABB.y; iy <= moveAABB.w; ++iy)
+		{
+			for (int ix = moveAABB.x; ix <= moveAABB.z; ++ix)
+			{
+				// Get the map value of this tile
+				uint mapValue = /*$(Image2D:map.png:R8_UINT:uint:false:false)*/[mapPixelStart + uint2(ix, iy)];
+
+				// Get the info about this tile
+				MapTileInfo tileInfo;
+				GetMapTileInfo(mapValue, gs.HasLaser, tileInfo);
+
+				switch(tileInfo.intersectionType)
+				{
+					case TileIntersectionType::none: break;
+					case TileIntersectionType::circle:
+					{
+						float2 circleCenter = float2(ix, iy) + 0.5f;
+						float circleRadius = c_enemyRadiusCollision + c_terrainCircleRadius;
+
+						float hitT = 0.0f;
+						float2 hitNormal = float2(0.0f, 0.0f);
+						float hitPenetration = 0.0f;
+						if (!RayVsDisk(enemy.Pos, moveVecHat, circleCenter, circleRadius, hitT, hitNormal, hitPenetration))
+							continue;
+
+						if (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration))
+						{
+							hitObject = true;
+							closestHitT = hitT;
+							closestHitNormal = hitNormal;
+							closestHitPenetration = hitPenetration;
+						}
+						break;
+					}
+					case TileIntersectionType::lower_right:
+					case TileIntersectionType::lower_left:
+					case TileIntersectionType::upper_left:
+					case TileIntersectionType::upper_right:
+					{
+						// The solid triangle's right angle is in the corner opposite the empty space
+						float2 rightAngleCorner = float2(0.0f, 0.0f); // lower_right
+						if (tileInfo.intersectionType == TileIntersectionType::lower_left)  rightAngleCorner = float2(1.0f, 0.0f);
+						if (tileInfo.intersectionType == TileIntersectionType::upper_left)  rightAngleCorner = float2(1.0f, 1.0f);
+						if (tileInfo.intersectionType == TileIntersectionType::upper_right) rightAngleCorner = float2(0.0f, 1.0f);
+
+						float hitT = 0.0f;
+						float2 hitNormal = float2(0.0f, 0.0f);
+						float hitPenetration = 0.0f;
+						if (!RayVsDiagonalTriangle(enemy.Pos, moveVecHat, float2(ix, iy), rightAngleCorner, c_enemyRadiusCollision, hitT, hitNormal, hitPenetration))
+							continue;
+
+						if (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration))
+						{
+							hitObject = true;
+							closestHitT = hitT;
+							closestHitNormal = hitNormal;
+							closestHitPenetration = hitPenetration;
+						}
+						break;
+					}
+					case TileIntersectionType::square:
+					{
+						float2 squareCenter = float2(ix, iy) + 0.5f;
+						float squareRadius = c_enemyRadiusCollision + c_terrainSquareRadius;
+
+						float hitT = 0.0f;
+						float2 hitNormal = float2(0.0f, 0.0f);
+						float hitPenetration = 0.0f;
+						if (!RayVsSquare(enemy.Pos, moveVecHat, squareCenter, squareRadius, hitT, hitNormal, hitPenetration))
+							continue;
+
+						if (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration))
+						{
+							hitObject = true;
+							closestHitT = hitT;
+							closestHitNormal = hitNormal;
+							closestHitPenetration = hitPenetration;
+						}
+						break;
+					}
+				}
+			}
+		}
+
+		// depenetrate
+		enemy.Pos += closestHitNormal * closestHitPenetration;
+
+		// move
+		float dist = max(0.0f, closestHitT - c_raySkin);
+		moveVec = moveVecHat * dist;
+	}
+
+	// Move
+	enemy.Pos += moveVec;
+
+	enemy.Pos = clamp(enemy.Pos, float2(0.0f, 0.0f), c_RoomTilesF);
+}
+
 void SpawnBullet(uint state, float2 position, float2 velocity, float lifetime)
 {
 	for (uint i = 0; i < /*$(Variable:MaxBullets)*/; ++i)
@@ -604,6 +762,65 @@ void SpawnBullet(uint state, float2 position, float2 velocity, float lifetime)
 			Bullets[i].Velocity = velocity;
 			Bullets[i].Lifetime = lifetime;
 			return;
+		}
+	}
+}
+
+void SimulateEnemy(inout Struct_Enemy enemy, in Struct_GameState gs)
+{
+	if (enemy.Type == MonsterType::none)
+		return;
+
+	// Always subtract time from the state timer
+	enemy.StateTimer -= /*$(Variable:iTimeDelta)*/;
+
+	// Enemy type specific logic
+	switch(enemy.Type)
+	{
+		// UFOs wander in a random cardinal directions, for 1-2 seconds. State meanings:
+		// 0: init
+		// 1: stand still
+		// 2: right
+		// 3: left
+		// 4: up
+		// 5: down
+		case MonsterType::ufo:
+		{
+			// Init
+			if (enemy.State == 0)
+			{
+				enemy.Rotation = RandomFloat01(enemy.RNGSeed) * 2.0f * c_pi;
+				enemy.StateTimer = -1.0f;
+			}
+
+			// Advance rotation
+			enemy.Rotation = (enemy.Rotation + c_ufoRotationSpeed * /*$(Variable:iTimeDelta)*/) % (2.0f * c_pi);
+
+			// choose a new state when the timer runs out
+			if (enemy.StateTimer <= 0.0f)
+			{
+				enemy.State = (HashPCG(enemy.RNGSeed) % 5) + 1;
+				enemy.StateTimer = RandomFloat01(enemy.RNGSeed) + 1.0f;
+			}
+
+			// Find the direction to move for this state
+			float2 moveDir = float2(0.0f, 0.0f);
+			switch(enemy.State)
+			{
+				case 1: break;
+				case 2: moveDir = float2( 1.0f,  0.0f); break;
+				case 3: moveDir = float2(-1.0f,  0.0f); break;
+				case 4: moveDir = float2( 0.0f,  1.0f); break;
+				case 5: moveDir = float2( 0.0f, -1.0f); break;
+			}
+
+			// get the movement vector
+			float2 moveVec = moveDir * /*$(Variable:iTimeDelta)*/ * c_ufoSpeed;
+
+			// Move ship
+			AttemptMoveEnemy(enemy, gs, moveVec);
+
+			break;
 		}
 	}
 }
@@ -700,7 +917,9 @@ void SpawnBullet(uint state, float2 position, float2 velocity, float lifetime)
 		}
 	}
 
-	// TODO: have bullets hurt the enemies / player
+	// Simulate the enemies
+	for (uint i = 0; i < /*$(Variable:MaxEnemies)*/; ++i)
+		SimulateEnemy(Enemies[i], gs);
 
 	// Store game state
 	gameState[0] = gs;
@@ -710,4 +929,5 @@ void SpawnBullet(uint state, float2 position, float2 velocity, float lifetime)
 Shader Resources:
 	Buffer gameState (as UAV)
 	Buffer Bullets (as UAV)
+	Buffer Enemies (as UAV)
 */
