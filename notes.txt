@@ -10,6 +10,7 @@
 * make cave teleport to where you can pick up laser beam.
 * make it so you can't shoot until you get it
 * code gen and test for dx12 and webgpu
+* make all the settings in shared.hlsli be variables the user can edit?
 * stretch: audio?
 * stretch: show burners when moving
 

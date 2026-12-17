@@ -24,24 +24,24 @@ void Initialize(inout Struct_GameState gs)
 		Initialize(gs);
 
 	// Get input
-	float2 moveVec = float2(0.0f, 0.0f);
+	float2 thrustVec = float2(0.0f, 0.0f);
 	if (KeyPressed(KEY_LEFT) || KeyPressed(KEY_A))
-		moveVec.x -= 1.0f;
+		thrustVec.x -= 1.0f;
 
 	if (KeyPressed(KEY_RIGHT) || KeyPressed(KEY_D))
-		moveVec.x += 1.0f;
+		thrustVec.x += 1.0f;
 
 	if (KeyPressed(KEY_UP) || KeyPressed(KEY_W))
-		moveVec.y -= 1.0f;
+		thrustVec.y -= 1.0f;
 
 	if (KeyPressed(KEY_DOWN) || KeyPressed(KEY_S))
-		moveVec.y += 1.0f;
+		thrustVec.y += 1.0f;
 
 	// Acceleration
-	if (any(moveVec != 0.0f))
+	if (any(thrustVec != 0.0f))
 	{
-		moveVec = normalize(moveVec);
-		gs.Velocity += moveVec * c_playerAccel * /*$(Variable:iTimeDelta)*/;
+		thrustVec = normalize(thrustVec);
+		gs.Velocity += thrustVec * c_playerAccel * /*$(Variable:iTimeDelta)*/;
 	}
 
 	// drag
@@ -52,8 +52,10 @@ void Initialize(inout Struct_GameState gs)
 	if (playerSpeed > c_playerMaxSpeed)
 		gs.Velocity *= c_playerMaxSpeed / playerSpeed;
 
+	// get the movement vector
+	float2 moveVec = gs.Velocity * /*$(Variable:iTimeDelta)*/;
 	// Move ship
-	gs.PosXY += gs.Velocity * /*$(Variable:iTimeDelta)*/;
+	gs.PosXY += moveVec;
 
 	// Point ship at mouse
 	float2 mousePosTiles = /*$(Variable:MouseState)*/.xy * c_RoomTilesF / float2( /*$(Variable:RenderSize)*/);

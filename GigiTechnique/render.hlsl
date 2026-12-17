@@ -15,11 +15,6 @@ float2 RotateUV(float2 uv, float theta)
 	) + 0.5f;
 }
 
-float DegreesToRadians(float deg)
-{
-	return deg * c_pi / 180.0f;
-}
-
 float3 DrawBackground(float2 uv)
 {
 	float2 uvx = uv + float2(1.0f, 0.0f) / float2( /*$(Variable:RenderSize)*/);
@@ -29,26 +24,11 @@ float3 DrawBackground(float2 uv)
 
 float3 DrawMap(uint mapValue, float2 uv, float3 lastColor)
 {
-	uint image = 0;
-	float rotation = 0.0f;
-
-	switch(mapValue)
-	{
-		case 0: return lastColor; // empty space, don't do anything
-
-		// Brown cave images
-		case 1: image = 1; break;
-		case 2: image = 0; rotation = DegreesToRadians(270.0f); break;  // diagonal - lower right
-		case 3: image = 0; rotation = DegreesToRadians(180.0f); break;  // diagonal - lower left
-		case 4: image = 0; rotation = DegreesToRadians( 90.0f); break;  // diagonal - upper left
-		case 5: image = 0; rotation = DegreesToRadians(  0.0f); break;  // diagonal - upper right
-
-		// Black cave entrance doorway
-		case 6: return float3(0.0f, 0.0f, 0.0f); break;
-
-		// Unknown tile: make it magenta
-		default: return float3(1.0f, 0.0f, 1.0f);
-	}
+	uint imageID;
+	float rotation;
+	float4 tint;
+	uint intersectionType;
+	GetMapTileInfo(mapValue, imageID, rotation, tint, intersectionType);
 
 	float2 uvx = uv + float2(c_RoomTilesF.x, 0.0f) / float2( /*$(Variable:RenderSize)*/);
 	float2 uvy = uv + float2(0.0f, c_RoomTilesF.y) / float2( /*$(Variable:RenderSize)*/);
@@ -57,7 +37,7 @@ float3 DrawMap(uint mapValue, float2 uv, float3 lastColor)
 	uvx = RotateUV(uvx, rotation);
 	uvy = RotateUV(uvy, rotation);
 
-	float4 texel = /*$(Image2DArray:Art/kenney_platformer-art-requests/Tiles/%i.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearSampler, float3(uv, image), uvx-uv, uvy-uv);
+	float4 texel = /*$(Image2DArray:Art/kenney_platformer-art-requests/Tiles/%i.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearSampler, float3(uv, imageID), uvx-uv, uvy-uv) * tint;
 
 	return lerp(lastColor, texel.rgb, texel.a);
 }

@@ -23,6 +23,11 @@ static const float c_playerAccel = 10.0f;
 static const float c_playerDecel = 0.9f;
 static const float c_playerMaxSpeed = 5.0f; // In tiles per second
 
+float DegreesToRadians(float deg)
+{
+	return deg * c_pi / 180.0f;
+}
+
 float3 LinearToSRGB(float3 linearCol)
 {
 	float3 sRGBLo = linearCol * 12.92;
@@ -43,4 +48,31 @@ float3 SRGBToLinear(in float3 sRGBCol)
 	linearRGB.g = sRGBCol.g <= 0.04045 ? linearRGBLo.g : linearRGBHi.g;
 	linearRGB.b = sRGBCol.b <= 0.04045 ? linearRGBLo.b : linearRGBHi.b;
 	return linearRGB;
+}
+
+void GetMapTileInfo(in uint mapValue, out uint imageID, out float rotation, out float4 tint, out uint intersectionType)
+{
+	tint = float4(1.0f, 1.0f, 1.0f, 1.0f);
+	rotation = 0.0f;
+	imageID = 0;
+	intersectionType = 0; // 0 = none. 1 = lower right. 2 = lower left. 3 = upper left. 4 = upper right. 5 = solid.
+
+	switch(mapValue)
+	{
+		// empty space, don't do anything
+		case 0: imageID = 26; tint = float4(0.0f, 0.0f, 0.0f, 0.0f); break;
+
+		// Brown cave images
+		case 1: imageID = 1; intersectionType = 5; break; // Solid
+		case 2: imageID = 0; intersectionType = 1; rotation = DegreesToRadians(270.0f); break;  // diagonal - lower right
+		case 3: imageID = 0; intersectionType = 2; rotation = DegreesToRadians(180.0f); break;  // diagonal - lower left
+		case 4: imageID = 0; intersectionType = 3; rotation = DegreesToRadians( 90.0f); break;  // diagonal - upper left
+		case 5: imageID = 0; intersectionType = 4; rotation = DegreesToRadians(  0.0f); break;  // diagonal - upper right
+
+		// Black cave entrance doorway
+		case 6: imageID = 26; tint = float4(0.0f, 0.0f, 0.0f, 1.0f); break;
+
+		// Unknown tile: make it magenta
+		default: imageID = 26; tint = float4(1.0f, 0.0f, 1.0f, 1.0f); break;
+	}
 }
