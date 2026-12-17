@@ -1,5 +1,4 @@
 * collision with wall pieces
-* scroll screens when you get near the edge.
 * make more map
 * make enemies
 * able to attack (shoot? longer range or more powerful at full health? idk)
@@ -8,14 +7,19 @@
 * make health pickups
 * die when you run out of health
 * make cave teleport to where you can pick up laser beam.
-* make it so you can't shoot until you get it
+* make it so you can't shoot until you get laser from cave
 * code gen and test for dx12 and webgpu
 * make all the settings in shared.hlsli be variables the user can edit?
-* stretch: audio?
-* stretch: show burners when moving
 
+Possible Stretch Goals:
+* audio?
+* show burners when moving
+* minimap
 * parallax of background? (reset on screen scroll, or it will happen naturally)
 * maybe some stars on the background?
+* particle effects on crash, hit, enemy death, etc
+* get the actual art from zelda1
+* make screen scroll instead of instant room transition
 
 ============== NAH ==============
 

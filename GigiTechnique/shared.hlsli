@@ -19,9 +19,12 @@ static const float KEY_S     = 83;
 static const float KEY_W     = 87;
 
 // Settings
-static const float c_playerAccel = 10.0f;
-static const float c_playerDecel = 0.9f;
+static const float c_playerAccel = 10.0f;   // Acceleration, in tiles
+static const float c_playerDecel = 0.9f;    // A friction percentage
 static const float c_playerMaxSpeed = 5.0f; // In tiles per second
+static const float c_playerRadius = 0.5f;   // In tiles
+static const float c_playerBounce = 0.25f;  // Bounce off obstacles celocity percentage
+
 
 float DegreesToRadians(float deg)
 {
