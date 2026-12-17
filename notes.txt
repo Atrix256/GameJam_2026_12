@@ -1,12 +1,12 @@
 enemies:
-* they die when shot. (or take damage and darken when damaged, and disappear when dead?)
-* they spawn bullets periodically in one of the states.
-* they hurt the player when the player runs into them
+* they hurt the player when the player runs into them (maybe just an overlap test between player and enemies each frame?)
+* bullets also need to hurt the player
 * on damage, player flashes for an invincibility timer amount of time
 
 * moving from room 6_0 to 7_0, you can get stuck. why doesn't it push you out? maybe check it out in pix
+* a button to unstick you - maybe a button in the UI. puts you in the center of the room
 
-* shorter range bullets when not at full health
+* increase resolution?
 * show health
 * make health pickups
 * die (reset) when you run out of health
@@ -15,7 +15,7 @@ enemies:
 * block off the unfinished map in the final version
 * write instructions - could have a modal dialog to explain.
 * code gen and test for dx12 and webgpu
-* a button to unstick you - maybe a button in the UI. puts you in the center of the room
+* make a goal? like go to the 1st dungeon or something.
 
 Possible Stretch Goals:
 * audio?
@@ -37,6 +37,7 @@ Possible Stretch Goals:
 
 * fixed size time step (time bucketing)
 
+* shorter range bullets when not at full health
 
 ============== DONE ==============
 
@@ -48,3 +49,4 @@ Possible Stretch Goals:
 * cave entrances can teleport you
 * can shoot, bullets bounce off walls
 * get rid of debug texture, don't need or want it
+* enemies spawn

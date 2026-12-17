@@ -49,6 +49,8 @@ void SpawnEnemies(inout Struct_GameState gs)
 			Enemies[nextEnemyIndex].StateTimer = -1.0f;
 			Enemies[nextEnemyIndex].RNGSeed = HashPCG(gs.RNGSeed);
 			Enemies[nextEnemyIndex].Rotation = 0.0f;
+			Enemies[nextEnemyIndex].HP = 1;
+			Enemies[nextEnemyIndex].MaxHP = 1;
 
 			nextEnemyIndex++;
 		}
@@ -628,6 +630,24 @@ void AttemptMoveBullet(int index, in Struct_GameState gs)
 			Bullets[index].Velocity = reflect(Bullets[index].Velocity, closestHitNormal) * c_bulletBounce;
 	}
 
+	// If the bullet is player owned and is going to hit any enemies, damage the enemy, and destroy the bullet
+	for (uint enemyIndex = 0; enemyIndex < /*$(Variable:MaxEnemies)*/; ++enemyIndex)
+	{
+		if (Enemies[enemyIndex].Type == 0 || Bullets[index].State != 1)
+			continue;
+
+		float hitT;
+		float2 hitNormal;
+		float hitPenetration;
+		if (RayVsDisk(Bullets[index].Pos, moveVec, Enemies[enemyIndex].Pos, c_enemyRadiusCollision + c_bulletRadiusCollision, hitT, hitNormal, hitPenetration))
+		{
+			Bullets[index].State = 0;
+			if (Enemies[enemyIndex].HP > 0)
+				Enemies[enemyIndex].HP--;
+			break;
+		}
+	}
+
 	// Move
 	Bullets[index].Pos += moveVec;
 }
@@ -771,13 +791,22 @@ void SimulateEnemy(inout Struct_Enemy enemy, in Struct_GameState gs)
 	if (enemy.Type == MonsterType::none)
 		return;
 
+	if (enemy.HP == 0)
+	{
+		enemy.Type = MonsterType::none;
+		return;
+	}
+
+	float lastStateTimer = enemy.StateTimer;
+
 	// Always subtract time from the state timer
 	enemy.StateTimer -= /*$(Variable:iTimeDelta)*/;
 
 	// Enemy type specific logic
 	switch(enemy.Type)
 	{
-		// UFOs wander in a random cardinal directions, for 1-2 seconds. State meanings:
+		// UFOs wander in a random cardinal directions, for 1-2 seconds. They shoot bullets every now and then too in fibonaci directions
+		// State meanings:
 		// 0: init
 		// 1: stand still
 		// 2: right
@@ -791,6 +820,8 @@ void SimulateEnemy(inout Struct_Enemy enemy, in Struct_GameState gs)
 			{
 				enemy.Rotation = RandomFloat01(enemy.RNGSeed) * 2.0f * c_pi;
 				enemy.StateTimer = -1.0f;
+				enemy.HP = 3;
+				enemy.MaxHP = 3;
 			}
 
 			// Advance rotation
@@ -812,6 +843,14 @@ void SimulateEnemy(inout Struct_Enemy enemy, in Struct_GameState gs)
 				case 3: moveDir = float2(-1.0f,  0.0f); break;
 				case 4: moveDir = float2( 0.0f,  1.0f); break;
 				case 5: moveDir = float2( 0.0f, -1.0f); break;
+			}
+
+			// Shoot a bullet if we should
+			if (floor(lastStateTimer * c_ufoShootRate) != floor(enemy.StateTimer * c_ufoShootRate))
+			{
+				float angle = RandomFloat01(enemy.RNGSeed) * 2.0f * c_pi;
+				float2 dir = float2(cos(angle), sin(angle));
+				SpawnBullet(2, enemy.Pos, dir * c_ufoShotSpeed, c_ufoShotLifetime);
 			}
 
 			// get the movement vector

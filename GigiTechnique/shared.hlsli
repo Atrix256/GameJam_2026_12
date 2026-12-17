@@ -6,6 +6,8 @@ static const float2 c_MapRoomsF = float2(c_MapRooms);
 
 static const float c_pi = 3.14159265359f;
 
+static const float c_phi = 1.6180339887f; // golden ratio
+
 static const float c_raySkin = 0.01f;
 
 // keys
@@ -40,6 +42,10 @@ static const float c_enemyRadiusCollision  = 0.3f; // In tiles
 
 static const float c_ufoSpeed              = 5.0f; // In tiles per second
 static const float c_ufoRotationSpeed      = 1.0f; // Radians per second.
+
+static const float c_ufoShootRate          = 1.0f; // How many times a second
+static const float c_ufoShotLifetime       = 2.0f;  // In seconds, how long a ufo shot bullet lives
+static const float c_ufoShotSpeed          = 5.0f; // In tiles per second
 
 // Other
 

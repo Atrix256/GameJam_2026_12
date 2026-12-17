@@ -238,8 +238,16 @@
                     "type": "Float"
                 },
                 {
+                    "name": "HP",
+                    "type": "Uint"
+                },
+                {
+                    "name": "MaxHP",
+                    "type": "Uint"
+                },
+                {
                     "name": "Pad1",
-                    "type": "Float"
+                    "type": "Float3"
                 }
             ]
         }

@@ -128,8 +128,12 @@ float3 DrawEnemies(float2 pxTile, float3 texel)
 			{
 				if (all(uv == saturate(uv)))
 				{
+					float hpPercent = float(Enemies[i].HP) / float(Enemies[i].MaxHP);
+
+					float3 tint = float3(1.0f, hpPercent, hpPercent);
+
 					float4 enemyColor = /*$(Image2D:Art/kenney_space-shooter-remastered/PNG/ufoRed.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearClampSampler, uv, uvx-uv, uvy-uv);
-					texel = lerp(texel, enemyColor.rgb, enemyColor.a);
+					texel = lerp(texel, enemyColor.rgb*tint, enemyColor.a);
 				}
 				break;
 			}
