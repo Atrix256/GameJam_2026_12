@@ -14,7 +14,6 @@ enemies:
 * write instructions - could have a modal dialog to explain.
 * code gen and test for dx12 and webgpu
 * make a goal? like go to the 1st dungeon or something.
-* could make a red strobing vignette as you get more damaged
 
 * plan presentation. write out a script, practice it?
  * show how the map is made. txt files making a png.

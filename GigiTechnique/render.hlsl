@@ -215,6 +215,13 @@ float3 DrawEnemies(float2 pxTile, float3 texel)
 	// Draw the heath bar
 	texel = DrawHealthbar(px, gs, texel);
 
+	// Apply a health based vignette
+	{
+		float hpPercent = pow(saturate(float(gs.HP) / float(c_playerMaxHP)), 1.0f / 4.0f);
+		float distFromCenter = saturate(length(screenUV * 2.0f - 1.0f));
+		texel.rgb = lerp(texel.rgb, float3(1.0f, 0.0f, 0.0f), pow(distFromCenter, 2.0f) * 0.5f * (1.0f - hpPercent));
+	}
+
 	color[px] = float4(LinearToSRGB(texel), 1.0f);
 }
 
