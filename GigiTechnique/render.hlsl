@@ -1,7 +1,7 @@
+#include "shared.hlsli"
+
 // Unnamed technique, shader Render
 /*$(ShaderResources)*/
-
-/*$(Embed:shared.hlsli)*/
 
 float2 RotateUV(float2 uv, float theta)
 {
@@ -44,7 +44,7 @@ float3 DrawMap(uint mapValue, float2 uv, float3 lastColor)
 
 float3 DrawPlayer(float2 pxTile, Struct_GameState gs, float3 lastColor)
 {
-	float2 uv = ((gs.PosXY - pxTile) / c_playerRadius) + 0.5f;
+	float2 uv = ((gs.PosXY - pxTile) / c_playerRadiusRender) + 0.5f;
 
 	float2 uvx = uv + float2(1.0f, 0.0f) / float2( /*$(Variable:RenderSize)*/);
 	float2 uvy = uv + float2(0.0f, 1.0f) / float2( /*$(Variable:RenderSize)*/);

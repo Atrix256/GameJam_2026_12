@@ -1,7 +1,7 @@
+#include "shared.hlsli"
+
 // Unnamed technique, shader Simulate
 /*$(ShaderResources)*/
-
-/*$(Embed:shared.hlsli)*/
 
 bool KeyPressed(uint key)
 {
@@ -38,6 +38,10 @@ int4 combineAABB(in int4 a, in int4 b)
 // Assumes rayDir is normalized
 bool RayVsDisk(in float2 rayOrig, in float2 rayDir, in float2 circleOrig, in float circleRadius, out float hitT, out float2 hitNormal, out float hitPenetration)
 {
+	hitT = 0.0f;
+	hitNormal = float2(0.0f, 0.0f);
+	hitPenetration = 0.0f;
+
 	float2 L = rayOrig - circleOrig;
 
 	// Calculate a,b,c of quadratic polynomial
@@ -74,13 +78,70 @@ bool RayVsDisk(in float2 rayOrig, in float2 rayDir, in float2 circleOrig, in flo
 	return true;
 }
 
+// Assumes rayDir is normalized
+// squareRadius is a half width/height
+bool RayVsSquare(in float2 rayOrig, in float2 rayDir, in float2 squareOrig, in float squareRadius, out float hitT, out float2 hitNormal, out float hitPenetration)
+{
+	hitT = 0.0f;
+	hitNormal = float2(0.0f, 0.0f);
+	hitPenetration = 0.0f;
+
+	// If the ray starts in the square, return a penetrating intersection
+	float2 rayOrigRel = rayOrig - squareOrig;
+	if (all(clamp(rayOrigRel, -squareRadius, squareRadius) == rayOrigRel))
+	{
+		hitT = 0.0f;
+
+		float2 depth = squareRadius - abs(rayOrigRel);
+		if (depth.x < depth.y)
+		{
+			hitNormal = float2(rayOrigRel.x < 0.0f ? -1.0f : 1.0f, 0.0f);
+			hitPenetration = depth.x;
+		}
+		else
+		{
+			hitNormal = float2(0.0f, rayOrigRel.y < 0.0f ? -1.0f : 1.0f);
+			hitPenetration = depth.y;
+		}
+
+		return true;
+	}
+
+	// Find if / where the ray hits the square
+	float2 t1 = (-squareRadius - rayOrigRel) / rayDir;
+	float2 t2 = ( squareRadius - rayOrigRel) / rayDir;
+
+	float2 tEnter = min(t1, t2);
+	float2 tExit  = max(t1, t2);
+
+	float tNear = max(tEnter.x, tEnter.y);
+	float tFar  = min(tExit.x, tExit.y);
+
+	// detect a miss
+	// (also a miss if the whole intersection interval is behind the ray origin, i.e. we are moving away from the square)
+	if (tNear > tFar || tFar < 0.0f)
+		return false;
+
+	hitT = max(tNear, 0.0f);
+
+	// The face hit is on whichever axis we entered last. The normal opposes the ray direction on that axis.
+	if (tEnter.x > tEnter.y)
+		hitNormal = float2(rayDir.x < 0.0f ? 1.0f : -1.0f, 0.0f);
+	else
+		hitNormal = float2(0.0f, rayDir.y < 0.0f ? 1.0f : -1.0f);
+
+	hitPenetration = 0.0f;
+
+	return true;
+}
+
 void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 {
 	// Collision detection and response
 	{
 		// Get the tile AABB of the motion
-		int4 srcAABB = TileAABB(gs.PosXY, c_playerRadius);
-		int4 destAABB = TileAABB(gs.PosXY + moveVec, c_playerRadius);
+		int4 srcAABB = TileAABB(gs.PosXY, c_playerRadiusCollision);
+		int4 destAABB = TileAABB(gs.PosXY + moveVec, c_playerRadiusCollision);
 		int4 moveAABB = combineAABB(srcAABB, destAABB);
 
 		float moveVegMag = length(moveVec);
@@ -115,7 +176,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 					case TileIntersectionType::circle:
 					{
 						float2 circleCenter = float2(ix, iy) + 0.5f;
-						float circleRadius = c_playerRadius + c_terrainCircleRadius;
+						float circleRadius = c_playerRadiusCollision + c_terrainCircleRadius;
 
 						float hitT = 0.0f;
 						float2 hitNormal = float2(0.0f, 0.0f);
@@ -127,15 +188,29 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 						{
 							hitObject = true;
 							closestHitT = hitT;
-							closestHitNormal = normalize(gs.PosXY + moveVecHat * hitT - circleCenter);
+							closestHitNormal = hitNormal;
 							closestHitPenetration = hitPenetration;
 						}
 						break;
 					}
 					case TileIntersectionType::square:
 					{
-						// Note: useless line below. Just getting hlsl compiler to not make a false error
-						closestHitT = min(closestHitT, moveVegMag + 1.0f);
+						float2 squareCenter = float2(ix, iy) + 0.5f;
+						float squareRadius = c_playerRadiusCollision + c_terrainSquareRadius;
+
+						float hitT = 0.0f;
+						float2 hitNormal = float2(0.0f, 0.0f);
+						float hitPenetration = 0.0f;
+						if (!RayVsSquare(gs.PosXY, moveVecHat, squareCenter, squareRadius, hitT, hitNormal, hitPenetration))
+							continue;
+
+						if (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration))
+						{
+							hitObject = true;
+							closestHitT = hitT;
+							closestHitNormal = hitNormal;
+							closestHitPenetration = hitPenetration;
+						}
 						break;
 				}
 			}

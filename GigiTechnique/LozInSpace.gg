@@ -111,6 +111,12 @@
             ]
         }
     ],
+    "fileCopies": [
+        {
+            "fileName": "shared.hlsli",
+            "type": "Shader"
+        }
+    ],
     "nodes": [
         {
             "resourceTexture": {
