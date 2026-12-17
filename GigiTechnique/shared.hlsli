@@ -6,6 +6,8 @@ static const float2 c_MapRoomsF = float2(c_MapRooms);
 
 static const float c_pi = 3.14159265359f;
 
+static const float c_raySkin = 0.01f;
+
 // keys
 static const float KEY_SPACE = 32;
 static const float KEY_LEFT  = 37;
@@ -21,9 +23,11 @@ static const float KEY_W     = 87;
 // Settings
 static const float c_playerAccel = 10.0f;   // Acceleration, in tiles
 static const float c_playerDecel = 0.9f;    // A friction percentage
-static const float c_playerMaxSpeed = 5.0f; // In tiles per second
+static const float c_playerMaxSpeed = 7.0f; // In tiles per second
 static const float c_playerRadius = 0.5f;   // In tiles
-static const float c_playerBounce = 0.25f;  // Bounce off obstacles celocity percentage
+static const float c_playerBounce = 0.5f;  // Bounce off obstacles celocity percentage
+
+static const float c_terrainCircleRadius = 0.3f;
 
 
 float DegreesToRadians(float deg)
@@ -53,12 +57,23 @@ float3 SRGBToLinear(in float3 sRGBCol)
 	return linearRGB;
 }
 
+struct TileIntersectionType
+{
+	static const int none = 0;
+	static const int lower_right = 1;
+	static const int lower_left = 2;
+	static const int upper_left = 3;
+	static const int upper_right = 4;
+	static const int square = 5;
+	static const int circle = 6;
+};
+
 void GetMapTileInfo(in uint mapValue, out uint imageID, out float rotation, out float4 tint, out uint intersectionType)
 {
 	tint = float4(1.0f, 1.0f, 1.0f, 1.0f);
 	rotation = 0.0f;
 	imageID = 0;
-	intersectionType = 0; // 0 = none. 1 = lower right. 2 = lower left. 3 = upper left. 4 = upper right. 5 = solid square. 6 = solid circle.
+	intersectionType = TileIntersectionType::none;
 
 	switch(mapValue)
 	{
@@ -66,12 +81,12 @@ void GetMapTileInfo(in uint mapValue, out uint imageID, out float rotation, out 
 		case 0: imageID = 26; tint = float4(0.0f, 0.0f, 0.0f, 0.0f); break;
 
 		// Brown cave images
-		case 1: imageID = 1; intersectionType = 5; break; // Solid
-		case 2: imageID = 0; intersectionType = 1; rotation = DegreesToRadians(270.0f); break;  // diagonal - lower right
-		case 3: imageID = 0; intersectionType = 2; rotation = DegreesToRadians(180.0f); break;  // diagonal - lower left
-		case 4: imageID = 0; intersectionType = 3; rotation = DegreesToRadians( 90.0f); break;  // diagonal - upper left
-		case 5: imageID = 0; intersectionType = 4; rotation = DegreesToRadians(  0.0f); break;  // diagonal - upper right
-		case 7: imageID = 14; intersectionType = 6; break;
+		case 1: imageID = 1; intersectionType = TileIntersectionType::square; break; // Solid
+		case 2: imageID = 0; intersectionType = TileIntersectionType::lower_right; rotation = DegreesToRadians(270.0f); break;  // diagonal - lower right
+		case 3: imageID = 0; intersectionType = TileIntersectionType::lower_left; rotation = DegreesToRadians(180.0f); break;  // diagonal - lower left
+		case 4: imageID = 0; intersectionType = TileIntersectionType::upper_left; rotation = DegreesToRadians( 90.0f); break;  // diagonal - upper left
+		case 5: imageID = 0; intersectionType = TileIntersectionType::upper_right; rotation = DegreesToRadians(  0.0f); break;  // diagonal - upper right
+		case 7: imageID = 14; intersectionType = TileIntersectionType::circle; break;
 
 		// Black cave entrance doorway
 		case 6: imageID = 26; tint = float4(0.0f, 0.0f, 0.0f, 1.0f); break;

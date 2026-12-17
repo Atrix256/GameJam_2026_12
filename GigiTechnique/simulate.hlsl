@@ -16,9 +16,143 @@ void Initialize(inout Struct_GameState gs)
 	gs.Rotation = 0.0f;
 }
 
+// if p and radius is in tiles, returns the minxy and maxxy of the tiles this circle overlaps with
+int4 TileAABB(in float2 p, in float radius)
+{
+	return int4(
+		floor(p - radius.xx),
+		ceil(p + radius.xx)
+	);
+}
+
+// makes an AABB that contains the two provided AABBs
+int4 combineAABB(in int4 a, in int4 b)
+{
+	return int4(
+		min(a.x, b.x),
+		min(a.y, b.y),
+		max(a.z, b.z),
+		max(a.w, b.w)
+	);
+}
+// Assumes rayDir is normalized
+bool RayVsDisk(in float2 rayOrig, in float2 rayDir, in float2 circleOrig, in float circleRadius, out float hitT, out float2 hitNormal, out float hitPenetration)
+{
+	float2 L = rayOrig - circleOrig;
+
+	// Calculate a,b,c of quadratic polynomial
+	static const float a = 1.0f; //dot(rayDir, rayDir);
+	float b = 2.0f * dot(rayDir, L);
+	float c = dot(L, L) - circleRadius * circleRadius;
+
+	// if the ray starts in the circle, return a penetrating hit
+	if (c <= 0.0f)
+	{
+		hitT = 0.0f;
+		hitNormal = normalize(L);
+		hitPenetration = circleRadius - length(L);
+		return true;
+	}
+
+	// Check for a ray miss
+	float discr = b*b - 4.0f * a *c;
+	if (discr < 0.0f)
+		return false;
+
+	// calculate the two hit locations
+	float sqrtDiscr = sqrt(discr);
+	float ret1 = (-b - sqrtDiscr) / (2.0f * a);
+	float ret2 = (-b + sqrtDiscr) / (2.0f * a);
+
+	// If they are both negative, it's a ray miss
+	if (ret1 < 0.0f && ret2 < 0.0f)
+		return false;
+
+	hitT = (ret1 >= 0.0f) ? ret1 : ret2;
+	hitNormal = normalize((rayOrig + rayDir * hitT) - circleOrig);
+	hitPenetration = 0.0f;
+	return true;
+}
+
 void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 {
-	// TODO: collision detection / response for ship. Should ship bounce off wall or just stop? Maybe make a bounce multiplier.
+	// Collision detection and response
+	{
+		// Get the tile AABB of the motion
+		int4 srcAABB = TileAABB(gs.PosXY, c_playerRadius);
+		int4 destAABB = TileAABB(gs.PosXY + moveVec, c_playerRadius);
+		int4 moveAABB = combineAABB(srcAABB, destAABB);
+
+		float moveVegMag = length(moveVec);
+		float2 moveVecHat = moveVegMag > 0.0f ? moveVec / moveVegMag : float2(0.0f, 0.0f);
+
+		uint2 tileCoord = gs.TileXY;
+		tileCoord.y = c_MapRooms.y - tileCoord.y - 1;
+		uint2 mapPixelStart = tileCoord * c_RoomTiles;
+
+		// loop through the tiles and look for collisions
+		bool hitObject = false;
+		float closestHitT = moveVegMag;
+		float2 closestHitNormal = float2(0.0f, 0.0f);
+		float closestHitPenetration = 0.0f;
+		for (int iy = moveAABB.y; iy <= moveAABB.w; ++iy)
+		{
+			for (int ix = moveAABB.x; ix <= moveAABB.z; ++ix)
+			{
+				// Get the map value of this tile
+				uint mapValue = /*$(Image2D:map.png:R8_UINT:uint:false:false)*/[mapPixelStart + uint2(ix, iy)];
+
+				// Get the info about this tile
+				uint imageID;
+				float rotation;
+				float4 tint;
+				uint intersectionType;
+				GetMapTileInfo(mapValue, imageID, rotation, tint, intersectionType);
+
+				switch(intersectionType)
+				{
+					case TileIntersectionType::none: break;
+					case TileIntersectionType::circle:
+					{
+						float2 circleCenter = float2(ix, iy) + 0.5f;
+						float circleRadius = c_playerRadius + c_terrainCircleRadius;
+
+						float hitT = 0.0f;
+						float2 hitNormal = float2(0.0f, 0.0f);
+						float hitPenetration = 0.0f;
+						if (!RayVsDisk(gs.PosXY, moveVecHat, circleCenter, circleRadius, hitT, hitNormal, hitPenetration))
+							continue;
+
+						if (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration))
+						{
+							hitObject = true;
+							closestHitT = hitT;
+							closestHitNormal = normalize(gs.PosXY + moveVecHat * hitT - circleCenter);
+							closestHitPenetration = hitPenetration;
+						}
+						break;
+					}
+					case TileIntersectionType::square:
+					{
+						// Note: useless line below. Just getting hlsl compiler to not make a false error
+						closestHitT = min(closestHitT, moveVegMag + 1.0f);
+						break;
+				}
+			}
+		}
+
+		// depenetrate
+		gs.PosXY += closestHitNormal * closestHitPenetration;
+
+		// move
+		float dist = max(0.0f, closestHitT - c_raySkin);
+		moveVec = moveVecHat * dist;
+
+		if (hitObject)
+			gs.Velocity = reflect(gs.Velocity, closestHitNormal) * c_playerBounce;
+	}
+
+	// Move
 	gs.PosXY += moveVec;
 
 	// Handle leaving room through the left
@@ -27,7 +161,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 		if (gs.TileXY.x > 0)
 		{
 			gs.TileXY.x--;
-			gs.PosXY.x = c_RoomTilesF.x - 1.0f;
+			gs.PosXY.x = c_RoomTilesF.x - 0.3f;
 		}
 		else
 		{
@@ -41,7 +175,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 		if (gs.TileXY.x < c_MapRooms.x-1)
 		{
 			gs.TileXY.x++;
-			gs.PosXY.x = 0.25f;
+			gs.PosXY.x = 0.3f;
 		}
 		else
 		{
@@ -56,7 +190,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 		if (gs.TileXY.y < c_MapRooms.y-1)
 		{
 			gs.TileXY.y++;
-			gs.PosXY.y = c_RoomTilesF.y - 0.25f;
+			gs.PosXY.y = c_RoomTilesF.y - 0.3f;
 		}
 		else
 		{
@@ -70,7 +204,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 		if (gs.TileXY.y > 0)
 		{
 			gs.TileXY.y--;
-			gs.PosXY.y = 0.25f;
+			gs.PosXY.y = 0.3f;
 		}
 		else
 		{

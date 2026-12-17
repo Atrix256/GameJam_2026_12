@@ -1,7 +1,4 @@
-use asteroid art for the blocks in the center of the rooms (image 14)
-
 * collision with wall pieces
-* make more map
 * make enemies
 * able to attack (shoot? longer range or more powerful at full health? idk)
  * space bar
@@ -10,8 +7,11 @@ use asteroid art for the blocks in the center of the rooms (image 14)
 * die when you run out of health
 * make cave teleport to where you can pick up laser beam.
 * make it so you can't shoot until you get laser from cave
-* code gen and test for dx12 and webgpu
 * make all the settings in shared.hlsli be variables the user can edit?
+* make more map
+* block off the unfinished map in the final version
+* code gen and test for dx12 and webgpu
+* could slide (remove normal vector from movement), and remove normal vector from velocity, instead of bouncing off things
 
 Possible Stretch Goals:
 * audio?
