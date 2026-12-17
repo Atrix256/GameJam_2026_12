@@ -15,7 +15,6 @@
 Possible Stretch Goals:
 * audio?
 * show burners when moving
-* parallax of background? (reset on screen scroll, or it will happen naturally)
 * maybe some stars on the background?
 * particle effects on crash, hit, enemy death, etc
 * get the actual art from zelda1 - or just improve the art
@@ -32,3 +31,4 @@ Possible Stretch Goals:
 * make render resolution such that tiles are square (16x11)
 * collision with wall pieces
 * minimap
+* background scrolls over time

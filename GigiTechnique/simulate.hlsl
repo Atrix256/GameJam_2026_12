@@ -14,6 +14,7 @@ void Initialize(inout Struct_GameState gs)
     gs.PosXY = c_RoomTilesF / 2.0f;
 	gs.Velocity = float2(0.0f, 0.0f);
 	gs.Rotation = 0.0f;
+	gs.Time = 0.0f;
 }
 
 // if p and radius is in tiles, returns the minxy and maxxy of the tiles this circle overlaps with
@@ -466,6 +467,9 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 	float2 mousePosTiles = /*$(Variable:MouseState)*/.xy * c_RoomTilesF / float2( /*$(Variable:RenderSize)*/);
 	float2 playerToMouse = mousePosTiles - gs.PosXY;
 	gs.Rotation = atan2(-playerToMouse.y, playerToMouse.x) + c_pi / 2.0f;
+
+	// Advance time
+	gs.Time = (gs.Time + /*$(Variable:iTimeDelta)*/) % 3600.0f;
 
 	// Store game state
 	gameState[0] = gs;

@@ -75,8 +75,11 @@
             ],
             "samplers": [
                 {
-                    "name": "linearSampler",
+                    "name": "linearClampSampler",
                     "addressMode": "Clamp"
+                },
+                {
+                    "name": "linearWrapSampler"
                 }
             ]
         }
@@ -107,6 +110,15 @@
                 {
                     "name": "Rotation",
                     "type": "Float"
+                },
+                {
+                    "name": "Time",
+                    "type": "Float",
+                    "dflt": "In seconds"
+                },
+                {
+                    "name": "Pad2",
+                    "type": "Float2"
                 }
             ]
         }

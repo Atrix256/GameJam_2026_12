@@ -36,6 +36,8 @@ static const int2 c_minimapSize = int2(128, 64);
 static const int2 c_minimapTileModulus = int2(c_MapRooms.x, c_MapRooms.y / 2);
 static const float4 c_minimapColor = float4(0.4f, 0.4f, 0.4f, 0.75f);
 
+static const float c_backgroundScrollRate = 0.02f; // In UVs per second
+
 float DegreesToRadians(float deg)
 {
 	return deg * c_pi / 180.0f;

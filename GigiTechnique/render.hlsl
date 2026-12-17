@@ -15,11 +15,17 @@ float2 RotateUV(float2 uv, float theta)
 	) + 0.5f;
 }
 
-float3 DrawBackground(float2 uv)
+float3 DrawBackground(float2 uv, float time)
 {
+	// Scroll over time
+	uv += time * c_backgroundScrollRate;
+
+	// Use a triangle wave to make the uv use mirror mode sampling
+	uv = abs(((uv * 0.5f) % 1.0f) - 0.5f) + 0.5f;
+
 	float2 uvx = uv + float2(1.0f, 0.0f) / float2( /*$(Variable:RenderSize)*/);
 	float2 uvy = uv + float2(0.0f, 1.0f) / float2( /*$(Variable:RenderSize)*/);
-	return /*$(Image2D:Art/kenney_skyboxes-space/Skyboxes/skybox-space-nebula.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearSampler, uv, uvx-uv, uvy-uv).rgb;
+	return /*$(Image2D:Art/kenney_skyboxes-space/Skyboxes/skybox-space-nebula.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearWrapSampler, uv, uvx-uv, uvy-uv).rgb;
 }
 
 float3 DrawRoom(uint mapValue, float2 uv, float3 lastColor)
@@ -37,7 +43,7 @@ float3 DrawRoom(uint mapValue, float2 uv, float3 lastColor)
 	uvx = RotateUV(uvx, rotation);
 	uvy = RotateUV(uvy, rotation);
 
-	float4 texel = /*$(Image2DArray:Art/kenney_platformer-art-requests/Tiles/%i.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearSampler, float3(uv, imageID), uvx-uv, uvy-uv) * tint;
+	float4 texel = /*$(Image2DArray:Art/kenney_platformer-art-requests/Tiles/%i.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearClampSampler, float3(uv, imageID), uvx-uv, uvy-uv) * tint;
 
 	return lerp(lastColor, texel.rgb, texel.a);
 }
@@ -55,7 +61,7 @@ float3 DrawPlayer(float2 pxTile, Struct_GameState gs, float3 lastColor)
 
 	if (all(uv == saturate(uv)))
 	{
-		float4 texel = /*$(Image2D:Art/kenney_space-shooter-remastered/PNG/playerShip1_green.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearSampler, uv, uvx-uv, uvy-uv);
+		float4 texel = /*$(Image2D:Art/kenney_space-shooter-remastered/PNG/playerShip1_green.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearClampSampler, uv, uvx-uv, uvy-uv);
 		return lerp(lastColor, texel.rgb, texel.a);
 	}
 
@@ -101,7 +107,7 @@ float3 DrawMinimap(uint2 px, uint2 roomTile, in float3 texel)
 	uint mapValue = /*$(Image2D:map.png:R8_UINT:uint:false:false)*/[mapPixelStart + uint2(tilexy)];
 
 	// Draw the background
-	float3 texel = DrawBackground(screenUV);
+	float3 texel = DrawBackground(screenUV, gs.Time);
 
 	// Draw the room pixels
 	texel = DrawRoom(mapValue, tileuv, texel);
@@ -127,5 +133,6 @@ Shader Resources:
 	Texture color (as UAV)
 	Texture Debug (as UAV)
 Shader Samplers:
-	linearSampler filter: MinMagMipLinear addressmode: Clamp
+	linearClampSampler filter: MinMagMipLinear addressmode: Clamp
+	linearWrapSampler filter: MinMagMipLinear addressmode: Wrap
 */
