@@ -135,6 +135,108 @@ bool RayVsSquare(in float2 rayOrig, in float2 rayDir, in float2 squareOrig, in f
 	return true;
 }
 
+// Assumes rayDir is normalized, and segNormal is normalized
+// Segment end caps are handled by the caller
+bool RayVsOffsetSegment(in float2 rayOrig, in float2 rayDir, in float2 segA, in float2 segB, in float2 segNormal, in float offset, in bool allowBehind, out float hitT, out float2 hitNormal, out float hitPenetration)
+{
+	hitT = 0.0f;
+	hitNormal = float2(0.0f, 0.0f);
+	hitPenetration = 0.0f;
+
+	float2 segDelta = segB - segA;
+	float segLen = length(segDelta);
+	float2 segDir = segDelta / segLen;
+
+	float2 rel = rayOrig - segA;
+	float dist = dot(rel, segNormal);   // signed distance from the segment's line. positive is the open side
+	float along = dot(rel, segDir);     // position along the segment
+
+	// if the ray starts inside, return a penetrating hit
+	if (dist < offset)
+	{
+		if ((dist < 0.0f && !allowBehind) || along < 0.0f || along > segLen)
+			return false;
+
+		hitT = 0.0f;
+		hitNormal = segNormal;
+		hitPenetration = offset - dist;
+		return true;
+	}
+
+	// Ray must be heading toward the line
+	float denom = dot(rayDir, segNormal);
+	if (denom >= 0.0f)
+		return false;
+
+	// Time to reach the offset line, and where along the segment that lands
+	float t = (offset - dist) / denom;
+	float hitAlong = along + t * dot(rayDir, segDir);
+	if (hitAlong < 0.0f || hitAlong > segLen)
+		return false;
+
+	hitT = t;
+	hitNormal = segNormal;
+	return true;
+}
+
+// Swept circle vs a solid half-tile triangle, cut by a diagonal of the tile.
+// rightAngleCorner is the tile corner (each component 0 or 1, relative to tileMin) where the triangle's right angle is.
+// The open side of the diagonal faces away from that corner.
+//   lower_right (empty lower right): corner (0,0)    lower_left (empty lower left): corner (1,0)
+//   upper_left  (empty upper left):  corner (1,1)    upper_right (empty upper right): corner (0,1)
+// The swept shape is the triangle grown by circleRadius: three offset edges and three rounded corners.
+// Assumes rayDir is normalized
+bool RayVsDiagonalTriangle(in float2 rayOrig, in float2 rayDir, in float2 tileMin, in float2 rightAngleCorner, in float circleRadius, out float hitT, out float2 hitNormal, out float hitPenetration)
+{
+	// +1 if the corner is at 0 (open side is toward +), -1 if the corner is at 1
+	float2 openDir = 1.0f - 2.0f * rightAngleCorner;
+
+	float2 diagNormal = openDir * 0.70710678f;
+	float2 xEdgeNormal = float2(0.0f, -openDir.y); // the edge along x, at y = corner.y
+	float2 yEdgeNormal = float2(-openDir.x, 0.0f); // the edge along y, at x = corner.x
+
+	// triangle corners: pX and pY are the diagonal's ends, p00 is the right angle
+	float2 p00 = tileMin + rightAngleCorner;
+	float2 pX = tileMin + float2(1.0f - rightAngleCorner.x, rightAngleCorner.y);
+	float2 pY = tileMin + float2(rightAngleCorner.x, 1.0f - rightAngleCorner.y);
+
+	bool hit = false;
+	hitT = 0.0f;
+	hitNormal = float2(0.0f, 0.0f);
+	hitPenetration = 0.0f;
+
+	// 3 edges: hypotenuse, right side, bottom side
+	// 3 corners
+	[unroll]
+	for (int i = 0; i < 6; ++i)
+	{
+		float t = 0.0f;
+		float2 n = float2(0.0f, 0.0f);
+		float pen = 0.0f;
+		bool h = false;
+
+		switch (i)
+		{
+			case 0: h = RayVsOffsetSegment(rayOrig, rayDir, pY,  pX, diagNormal,  circleRadius, true,  t, n, pen); break;
+			case 1: h = RayVsOffsetSegment(rayOrig, rayDir, p00, pY, yEdgeNormal, circleRadius, false, t, n, pen); break;
+			case 2: h = RayVsOffsetSegment(rayOrig, rayDir, p00, pX, xEdgeNormal, circleRadius, false, t, n, pen); break;
+			case 3: h = RayVsDisk(rayOrig, rayDir, pY,  circleRadius, t, n, pen); break;
+			case 4: h = RayVsDisk(rayOrig, rayDir, pX,  circleRadius, t, n, pen); break;
+			case 5: h = RayVsDisk(rayOrig, rayDir, p00, circleRadius, t, n, pen); break;
+		}
+
+		if (h && (!hit || t < hitT || (t == hitT && pen > hitPenetration)))
+		{
+			hit = true;
+			hitT = t;
+			hitNormal = n;
+			hitPenetration = pen;
+		}
+	}
+
+	return hit;
+}
+
 void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 {
 	// Collision detection and response
@@ -193,6 +295,32 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 						}
 						break;
 					}
+					case TileIntersectionType::lower_right:
+					case TileIntersectionType::lower_left:
+					case TileIntersectionType::upper_left:
+					case TileIntersectionType::upper_right:
+					{
+						// The solid triangle's right angle is in the corner opposite the empty space
+						float2 rightAngleCorner = float2(0.0f, 0.0f); // lower_right
+						if (intersectionType == TileIntersectionType::lower_left)  rightAngleCorner = float2(1.0f, 0.0f);
+						if (intersectionType == TileIntersectionType::upper_left)  rightAngleCorner = float2(1.0f, 1.0f);
+						if (intersectionType == TileIntersectionType::upper_right) rightAngleCorner = float2(0.0f, 1.0f);
+
+						float hitT = 0.0f;
+						float2 hitNormal = float2(0.0f, 0.0f);
+						float hitPenetration = 0.0f;
+						if (!RayVsDiagonalTriangle(gs.PosXY, moveVecHat, float2(ix, iy), rightAngleCorner, c_playerRadiusCollision, hitT, hitNormal, hitPenetration))
+							continue;
+
+						if (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration))
+						{
+							hitObject = true;
+							closestHitT = hitT;
+							closestHitNormal = hitNormal;
+							closestHitPenetration = hitPenetration;
+						}
+						break;
+					}
 					case TileIntersectionType::square:
 					{
 						float2 squareCenter = float2(ix, iy) + 0.5f;
@@ -212,6 +340,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 							closestHitPenetration = hitPenetration;
 						}
 						break;
+					}
 				}
 			}
 		}
