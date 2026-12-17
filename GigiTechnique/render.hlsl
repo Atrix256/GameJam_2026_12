@@ -22,7 +22,7 @@ float3 DrawBackground(float2 uv)
 	return /*$(Image2D:Art/kenney_skyboxes-space/Skyboxes/skybox-space-nebula.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearSampler, uv, uvx-uv, uvy-uv).rgb;
 }
 
-float3 DrawMap(uint mapValue, float2 uv, float3 lastColor)
+float3 DrawRoom(uint mapValue, float2 uv, float3 lastColor)
 {
 	uint imageID;
 	float rotation;
@@ -62,6 +62,24 @@ float3 DrawPlayer(float2 pxTile, Struct_GameState gs, float3 lastColor)
 	return lastColor;
 }
 
+float3 DrawMinimap(uint2 px, uint2 roomTile, in float3 texel)
+{
+	int2 relpx = int2(px) - c_minimapPos;
+	if (any(relpx < 0) || any(relpx >= c_minimapSize))
+		return texel;
+
+	texel = lerp(texel, float3(c_minimapColor.rgb), c_minimapColor.a);
+
+	uint2 pxTile = floor(float2(relpx) * c_minimapTileModulus / float2(c_minimapSize));
+	pxTile = pxTile % c_minimapTileModulus;
+	pxTile.y = c_minimapTileModulus.y - pxTile.y - 1;
+
+	if (all(pxTile == (roomTile % c_minimapTileModulus)))
+		texel = float3(0.0f, 1.0f, 0.0f);
+
+	return texel;
+}
+
 /*$(_compute:main)*/(uint3 DTid : SV_DispatchThreadID)
 {
 	// Get the game state
@@ -71,7 +89,7 @@ float3 DrawPlayer(float2 pxTile, Struct_GameState gs, float3 lastColor)
 	float2 screenUV = float2(px) / float2(/*$(Variable:RenderSize)*/);
 
 	// Calculate the screen tile, and the UV coordinate within that screen tile
-	float2 tilexyF = float2(px) * c_RoomTilesF / float2( /*$(Variable:RenderSize)*/);
+	float2 tilexyF = float2(px) * c_RoomTilesF / float2(/*$(Variable:RenderSize)*/);
 	float2 tileuv = frac(tilexyF);
 	float2 tilexy = floor(tilexyF);
 
@@ -85,14 +103,17 @@ float3 DrawPlayer(float2 pxTile, Struct_GameState gs, float3 lastColor)
 	// Draw the background
 	float3 texel = DrawBackground(screenUV);
 
-	// Draw the map pixels
-	texel = DrawMap(mapValue, tileuv, texel);
+	// Draw the room pixels
+	texel = DrawRoom(mapValue, tileuv, texel);
 
 	// Draw the player
 	texel = DrawPlayer(tilexyF, gs, texel);
 
 	// Draw the enemies
 	// TODO: this
+
+	// Draw the minimap
+	texel = DrawMinimap(px, gs.TileXY, texel);
 
 	Debug[px] = float4(mapPixelStart + uint2(tilexy), mapValue, 1.0f);
 

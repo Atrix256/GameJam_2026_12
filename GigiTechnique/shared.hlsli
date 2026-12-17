@@ -31,6 +31,10 @@ static const float c_playerBounce          = 0.5f;  // Bounce off obstacles celo
 static const float c_terrainCircleRadius = 0.45f;
 static const float c_terrainSquareRadius = 0.5f;
 
+static const int2 c_minimapPos = int2(20, 10);
+static const int2 c_minimapSize = int2(128, 64);
+static const int2 c_minimapTileModulus = int2(c_MapRooms.x, c_MapRooms.y / 2);
+static const float4 c_minimapColor = float4(0.4f, 0.4f, 0.4f, 0.75f);
 
 float DegreesToRadians(float deg)
 {

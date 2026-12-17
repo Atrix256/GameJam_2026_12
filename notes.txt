@@ -1,4 +1,3 @@
-* collision with wall pieces
 * make enemies
 * able to attack (shoot? longer range or more powerful at full health? idk)
  * space bar
@@ -16,7 +15,6 @@
 Possible Stretch Goals:
 * audio?
 * show burners when moving
-* minimap
 * parallax of background? (reset on screen scroll, or it will happen naturally)
 * maybe some stars on the background?
 * particle effects on crash, hit, enemy death, etc
@@ -32,3 +30,5 @@ Possible Stretch Goals:
 ============== DONE ==============
 
 * make render resolution such that tiles are square (16x11)
+* collision with wall pieces
+* minimap
