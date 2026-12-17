@@ -5,3 +5,4 @@
 4 = diagonal wall (upper left)
 5 = diagonal wall (upper right)
 6 = cave entrance hole
+7 = green wall biome rock

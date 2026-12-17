@@ -58,7 +58,7 @@ void GetMapTileInfo(in uint mapValue, out uint imageID, out float rotation, out 
 	tint = float4(1.0f, 1.0f, 1.0f, 1.0f);
 	rotation = 0.0f;
 	imageID = 0;
-	intersectionType = 0; // 0 = none. 1 = lower right. 2 = lower left. 3 = upper left. 4 = upper right. 5 = solid.
+	intersectionType = 0; // 0 = none. 1 = lower right. 2 = lower left. 3 = upper left. 4 = upper right. 5 = solid square. 6 = solid circle.
 
 	switch(mapValue)
 	{
@@ -71,6 +71,7 @@ void GetMapTileInfo(in uint mapValue, out uint imageID, out float rotation, out 
 		case 3: imageID = 0; intersectionType = 2; rotation = DegreesToRadians(180.0f); break;  // diagonal - lower left
 		case 4: imageID = 0; intersectionType = 3; rotation = DegreesToRadians( 90.0f); break;  // diagonal - upper left
 		case 5: imageID = 0; intersectionType = 4; rotation = DegreesToRadians(  0.0f); break;  // diagonal - upper right
+		case 7: imageID = 14; intersectionType = 6; break;
 
 		// Black cave entrance doorway
 		case 6: imageID = 26; tint = float4(0.0f, 0.0f, 0.0f, 1.0f); break;

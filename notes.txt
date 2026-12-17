@@ -1,3 +1,5 @@
+use asteroid art for the blocks in the center of the rooms (image 14)
+
 * collision with wall pieces
 * make more map
 * make enemies
@@ -18,7 +20,7 @@ Possible Stretch Goals:
 * parallax of background? (reset on screen scroll, or it will happen naturally)
 * maybe some stars on the background?
 * particle effects on crash, hit, enemy death, etc
-* get the actual art from zelda1
+* get the actual art from zelda1 - or just improve the art
 * make screen scroll instead of instant room transition
 
 ============== NAH ==============
