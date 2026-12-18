@@ -67,6 +67,173 @@
         {
             "name": "MouseState",
             "type": "Float4"
+        },
+        {
+            "name": "PlayerAccel",
+            "comment": "Acceleration, in tiles",
+            "type": "Float",
+            "dflt": "10.0f",
+            "visibility": "User",
+            "UIGroup": "Player"
+        },
+        {
+            "name": "PlayerDecel",
+            "comment": "A friction percentage",
+            "type": "Float",
+            "dflt": "0.9f",
+            "visibility": "User",
+            "UIGroup": "Player"
+        },
+        {
+            "name": "PlayerMaxSpeed",
+            "comment": "In tiles per second",
+            "type": "Float",
+            "dflt": "7.0f",
+            "visibility": "User",
+            "UIGroup": "Player"
+        },
+        {
+            "name": "PlayerRadiusRender",
+            "comment": "In tiles",
+            "type": "Float",
+            "dflt": "0.5f",
+            "visibility": "User",
+            "UIGroup": "Player"
+        },
+        {
+            "name": "PlayerRadiusCollision",
+            "comment": "In tiles",
+            "type": "Float",
+            "dflt": "0.2f",
+            "visibility": "User",
+            "UIGroup": "Player"
+        },
+        {
+            "name": "PlayerBounce",
+            "comment": "Bounce off obstacles velocity percentage",
+            "type": "Float",
+            "dflt": "0.5f",
+            "visibility": "User",
+            "UIGroup": "Player"
+        },
+        {
+            "name": "PlayerShootDelay",
+            "comment": "The time between the player being able to shoot, in seconds, when the mouse button is held down. Else it's as fast as the player can click",
+            "type": "Float",
+            "dflt": "0.3f",
+            "visibility": "User",
+            "UIGroup": "Player"
+        },
+        {
+            "name": "PlayerShotLifetime",
+            "comment": "In seconds, how long a player shot bullet lives",
+            "type": "Float",
+            "dflt": "2.0f",
+            "visibility": "User",
+            "UIGroup": "Player"
+        },
+        {
+            "name": "PlayerShotSpeed",
+            "comment": "In tiles per second",
+            "type": "Float",
+            "dflt": "15.0f",
+            "visibility": "User",
+            "UIGroup": "Player"
+        },
+        {
+            "name": "PlayerMaxHP",
+            "type": "Uint",
+            "dflt": "6",
+            "visibility": "User",
+            "UIGroup": "Player"
+        },
+        {
+            "name": "PlayerInvulnTimer",
+            "comment": "In seconds",
+            "type": "Float",
+            "dflt": "1.0f",
+            "visibility": "User",
+            "UIGroup": "Player"
+        },
+        {
+            "name": "BulletRadiusRender",
+            "comment": "In Tiles",
+            "type": "Float",
+            "dflt": "0.2f",
+            "visibility": "User",
+            "UIGroup": "Bullets"
+        },
+        {
+            "name": "BulletRadiusCollision",
+            "comment": "In Tiles",
+            "type": "Float",
+            "dflt": "0.05f",
+            "visibility": "User",
+            "UIGroup": "Bullets"
+        },
+        {
+            "name": "BulletBounce",
+            "comment": "Bounce off obstacles velocity percentage",
+            "type": "Float",
+            "dflt": "1.0f",
+            "visibility": "User",
+            "UIGroup": "Bullets"
+        },
+        {
+            "name": "EnemyRadiusRender",
+            "comment": "In Tiles",
+            "type": "Float",
+            "dflt": "0.5f",
+            "visibility": "User",
+            "UIGroup": "Enemy"
+        },
+        {
+            "name": "EnemyRadiusCollision",
+            "comment": "In Tiles",
+            "type": "Float",
+            "dflt": "0.3f",
+            "visibility": "User",
+            "UIGroup": "Enemy"
+        },
+        {
+            "name": "UFOSpeed",
+            "comment": "In tiles per second",
+            "type": "Float",
+            "dflt": "5.0f",
+            "visibility": "User",
+            "UIGroup": "Enemy"
+        },
+        {
+            "name": "UFORotationSpeed",
+            "comment": "Radians per second.",
+            "type": "Float",
+            "dflt": "1.0f",
+            "visibility": "User",
+            "UIGroup": "Enemy"
+        },
+        {
+            "name": "UFOShootRate",
+            "comment": "How many times a second",
+            "type": "Float",
+            "dflt": "1.0f",
+            "visibility": "User",
+            "UIGroup": "Enemy"
+        },
+        {
+            "name": "UFOShotLifetime",
+            "comment": "In seconds, how long a ufo shot bullet lives",
+            "type": "Float",
+            "dflt": "2.0f",
+            "visibility": "User",
+            "UIGroup": "Enemy"
+        },
+        {
+            "name": "UFOShotSpeed",
+            "comment": "In tiles per second",
+            "type": "Float",
+            "dflt": "5.0f",
+            "visibility": "User",
+            "UIGroup": "Enemy"
         }
     ],
     "shaders": [
@@ -293,10 +460,6 @@
         }
     ],
     "fileCopies": [
-        {
-            "fileName": "shared.hlsli",
-            "type": "Shader"
-        },
         {
             "fileName": "PCG.hlsli",
             "type": "Shader"

@@ -1,8 +1,9 @@
-#include "shared.hlsli"
 #include "PCG.hlsli"
 
 // Unnamed technique, shader Simulate
 /*$(ShaderResources)*/
+
+/*$(Embed:shared.hlsli)*/
 
 bool KeyPressed(uint key)
 {

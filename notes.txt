@@ -1,22 +1,20 @@
-* moving from room 6_0 to 7_0, you can get stuck. why doesn't it push you out? maybe check it out in pix
-* a button to unstick you - maybe a button in the UI. puts you in the center of the room
-
-* increase resolution of screen?
-* make health pickups (maybe not)
-* make the player settings in shared.hlsli be variables the user can edit?
 * make more map, and put down more enemies
+* make a goal? like go to the 1st dungeon or something.
 * block off the unfinished map in the final version
 * write instructions - could have a modal dialog to explain.
 * code gen and test for dx12 and webgpu
-* make a goal? like go to the 1st dungeon or something.
 
+
+! organize this below
 * plan presentation. write out a script, practice it?
  * show how the map is made. txt files making a png.
  * show gigi editor - one cs doing sim, one cs doing render
+  * the buffers and the structs they hold
  * show editor - play, and also viewing the contents of buffers.
  * show shader stuff?
  ! full power of graphics programmer in a no code way.
  * show dx12 and webgpu.
+ * show settings
 
 ============== STRETCH ==============
 
@@ -29,6 +27,9 @@ Possible Stretch Goals:
 * make screen scroll instead of instant room transition
 * put teleportation info into map instead of hard coding it
 * could make bullets alpha fade out near the end of their life
+* moving from room 6_0 to 7_0, you can get stuck. why doesn't it push you out? maybe check it out in pix
+* make health pickups
+
 
 ============== NAH ==============
 

@@ -23,31 +23,31 @@ static const float KEY_S     = 83;
 static const float KEY_W     = 87;
 
 // Gameplay Settings
-static const float c_playerAccel           = 10.0f; // Acceleration, in tiles
-static const float c_playerDecel           = 0.9f;  // A friction percentage
-static const float c_playerMaxSpeed        = 7.0f;  // In tiles per second
-static const float c_playerRadiusRender    = 0.5f;  // In tiles
-static const float c_playerRadiusCollision = 0.2f;  // In tiles
-static const float c_playerBounce          = 0.5f;  // Bounce off obstacles velocity percentage
-static const float c_playerShootDelay      = 0.3f;  // The time between the player being able to shoot, in seconds, when the mouse button is held down. Else it's as fast as the player can click
-static const float c_playerShotLifetime    = 2.0f;  // In seconds, how long a player shot bullet lives
-static const float c_playerShotSpeed       = 15.0f; // In tiles per second
-static const uint  c_playerMaxHP           = 6;
-static const float c_playerInvulnTimer     = 1.0f;  // In seconds
+static const float c_playerAccel           = /*$(Variable:PlayerAccel)*/;
+static const float c_playerDecel           = /*$(Variable:PlayerDecel)*/;
+static const float c_playerMaxSpeed        = /*$(Variable:PlayerMaxSpeed)*/;
+static const float c_playerRadiusRender    = /*$(Variable:PlayerRadiusRender)*/;
+static const float c_playerRadiusCollision = /*$(Variable:PlayerRadiusCollision)*/;
+static const float c_playerBounce          = /*$(Variable:PlayerBounce)*/;
+static const float c_playerShootDelay      = /*$(Variable:PlayerShootDelay)*/;
+static const float c_playerShotLifetime    = /*$(Variable:PlayerShotLifetime)*/;
+static const float c_playerShotSpeed       = /*$(Variable:PlayerShotSpeed)*/;
+static const uint  c_playerMaxHP           = /*$(Variable:PlayerMaxHP)*/;
+static const float c_playerInvulnTimer     = /*$(Variable:PlayerInvulnTimer)*/;
 
-static const float c_bulletRadiusRender    = 0.2f; // In tiles
-static const float c_bulletRadiusCollision = c_bulletRadiusRender / 4.0f; // In tiles
-static const float c_bulletBounce          = 1.0f;  // Bounce off obstacles velocity percentage
+static const float c_bulletRadiusRender    = /*$(Variable:BulletRadiusRender)*/;
+static const float c_bulletRadiusCollision = /*$(Variable:BulletRadiusCollision)*/;
+static const float c_bulletBounce          = /*$(Variable:BulletBounce)*/;
 
-static const float c_enemyRadiusRender     = 0.5f; // In tiles
-static const float c_enemyRadiusCollision  = 0.3f; // In tiles
+static const float c_enemyRadiusRender     = /*$(Variable:EnemyRadiusRender)*/;
+static const float c_enemyRadiusCollision  = /*$(Variable:EnemyRadiusCollision)*/;
 
-static const float c_ufoSpeed              = 5.0f; // In tiles per second
-static const float c_ufoRotationSpeed      = 1.0f; // Radians per second.
+static const float c_ufoSpeed              = /*$(Variable:UFOSpeed)*/;
+static const float c_ufoRotationSpeed      = /*$(Variable:UFORotationSpeed)*/;
 
-static const float c_ufoShootRate          = 1.0f; // How many times a second
-static const float c_ufoShotLifetime       = 2.0f;  // In seconds, how long a ufo shot bullet lives
-static const float c_ufoShotSpeed          = 5.0f; // In tiles per second
+static const float c_ufoShootRate          = /*$(Variable:UFOShootRate)*/;
+static const float c_ufoShotLifetime       = /*$(Variable:UFOShotLifetime)*/;
+static const float c_ufoShotSpeed          = /*$(Variable:UFOShotSpeed)*/;
 
 // Other
 
@@ -60,7 +60,7 @@ static const int2 c_minimapTileModulus = int2(c_MapRooms.x, c_MapRooms.y / 2);
 static const float4 c_minimapColor = float4(0.4f, 0.4f, 0.4f, 0.75f);
 
 static const int2 c_healthBarSize = int2(256, 32);
-static const int2 c_healthBarPos = int2(1024 - c_healthBarSize.x - 20, 10);
+static const int2 c_healthBarPos = int2(/*$(Variable:RenderSize)*/.x - c_healthBarSize.x - 20, 10);
 
 static const float c_teleportTileDist = 0.1f; // In tiles, if the player gets this close to the center of the tile vertically, they teleport
 static const float c_collectGunDist = 0.3f;   // In tiles, how close the player has to be to collect the gun

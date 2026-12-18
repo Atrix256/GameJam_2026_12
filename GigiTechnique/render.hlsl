@@ -1,7 +1,7 @@
-#include "shared.hlsli"
-
 // Unnamed technique, shader Render
 /*$(ShaderResources)*/
+
+/*$(Embed:shared.hlsli)*/
 
 float2 RotateUV(float2 uv, float theta)
 {
