@@ -119,7 +119,7 @@ bool RayVsDisk(in float2 rayOrig, in float2 rayDir, in float2 circleOrig, in flo
 	float2 L = rayOrig - circleOrig;
 
 	// Calculate a,b,c of quadratic polynomial
-	static const float a = 1.0f; //dot(rayDir, rayDir);
+	float a = 1.0f; //dot(rayDir, rayDir);
 	float b = 2.0f * dot(rayDir, L);
 	float c = dot(L, L) - circleRadius * circleRadius;
 
@@ -253,6 +253,18 @@ bool RayVsOffsetSegment(in float2 rayOrig, in float2 rayDir, in float2 segA, in 
 	return true;
 }
 
+// Keeps the closest hit (ties go to the deeper penetration)
+void MergeHit(in float t, in float2 n, in float pen, inout bool hit, inout float hitT, inout float2 hitNormal, inout float hitPenetration)
+{
+	if (!hit || t < hitT || (t == hitT && pen > hitPenetration))
+	{
+		hit = true;
+		hitT = t;
+		hitNormal = n;
+		hitPenetration = pen;
+	}
+}
+
 // Swept circle vs a solid half-tile triangle, cut by a diagonal of the tile.
 // rightAngleCorner is the tile corner (each component 0 or 1, relative to tileMin) where the triangle's right angle is.
 // The open side of the diagonal faces away from that corner.
@@ -281,32 +293,16 @@ bool RayVsDiagonalTriangle(in float2 rayOrig, in float2 rayDir, in float2 tileMi
 
 	// 3 edges: hypotenuse, right side, bottom side
 	// 3 corners
-	[unroll]
-	for (int i = 0; i < 6; ++i)
-	{
-		float t = 0.0f;
-		float2 n = float2(0.0f, 0.0f);
-		float pen = 0.0f;
-		bool h = false;
+	float t;
+	float2 n;
+	float pen;
 
-		switch (i)
-		{
-			case 0: h = RayVsOffsetSegment(rayOrig, rayDir, pY,  pX, diagNormal,  circleRadius, true,  t, n, pen); break;
-			case 1: h = RayVsOffsetSegment(rayOrig, rayDir, p00, pY, yEdgeNormal, circleRadius, false, t, n, pen); break;
-			case 2: h = RayVsOffsetSegment(rayOrig, rayDir, p00, pX, xEdgeNormal, circleRadius, false, t, n, pen); break;
-			case 3: h = RayVsDisk(rayOrig, rayDir, pY,  circleRadius, t, n, pen); break;
-			case 4: h = RayVsDisk(rayOrig, rayDir, pX,  circleRadius, t, n, pen); break;
-			case 5: h = RayVsDisk(rayOrig, rayDir, p00, circleRadius, t, n, pen); break;
-		}
-
-		if (h && (!hit || t < hitT || (t == hitT && pen > hitPenetration)))
-		{
-			hit = true;
-			hitT = t;
-			hitNormal = n;
-			hitPenetration = pen;
-		}
-	}
+	if (RayVsOffsetSegment(rayOrig, rayDir, pY,  pX, diagNormal,  circleRadius, true,  t, n, pen)) MergeHit(t, n, pen, hit, hitT, hitNormal, hitPenetration);
+	if (RayVsOffsetSegment(rayOrig, rayDir, p00, pY, yEdgeNormal, circleRadius, false, t, n, pen)) MergeHit(t, n, pen, hit, hitT, hitNormal, hitPenetration);
+	if (RayVsOffsetSegment(rayOrig, rayDir, p00, pX, xEdgeNormal, circleRadius, false, t, n, pen)) MergeHit(t, n, pen, hit, hitT, hitNormal, hitPenetration);
+	if (RayVsDisk(rayOrig, rayDir, pY,  circleRadius, t, n, pen)) MergeHit(t, n, pen, hit, hitT, hitNormal, hitPenetration);
+	if (RayVsDisk(rayOrig, rayDir, pX,  circleRadius, t, n, pen)) MergeHit(t, n, pen, hit, hitT, hitNormal, hitPenetration);
+	if (RayVsDisk(rayOrig, rayDir, p00, circleRadius, t, n, pen)) MergeHit(t, n, pen, hit, hitT, hitNormal, hitPenetration);
 
 	return hit;
 }
@@ -354,10 +350,9 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 						float hitT = 0.0f;
 						float2 hitNormal = float2(0.0f, 0.0f);
 						float hitPenetration = 0.0f;
-						if (!RayVsDisk(gs.PosXY, moveVecHat, circleCenter, circleRadius, hitT, hitNormal, hitPenetration))
-							continue;
+						bool didHit = RayVsDisk(gs.PosXY, moveVecHat, circleCenter, circleRadius, hitT, hitNormal, hitPenetration);
 
-						if (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration))
+						if (didHit && (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration)))
 						{
 							hitObject = true;
 							closestHitT = hitT;
@@ -380,10 +375,9 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 						float hitT = 0.0f;
 						float2 hitNormal = float2(0.0f, 0.0f);
 						float hitPenetration = 0.0f;
-						if (!RayVsDiagonalTriangle(gs.PosXY, moveVecHat, float2(ix, iy), rightAngleCorner, c_playerRadiusCollision, hitT, hitNormal, hitPenetration))
-							continue;
+						bool didHit = RayVsDiagonalTriangle(gs.PosXY, moveVecHat, float2(ix, iy), rightAngleCorner, c_playerRadiusCollision, hitT, hitNormal, hitPenetration);
 
-						if (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration))
+						if (didHit && (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration)))
 						{
 							hitObject = true;
 							closestHitT = hitT;
@@ -400,10 +394,9 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 						float hitT = 0.0f;
 						float2 hitNormal = float2(0.0f, 0.0f);
 						float hitPenetration = 0.0f;
-						if (!RayVsSquare(gs.PosXY, moveVecHat, squareCenter, squareRadius, hitT, hitNormal, hitPenetration))
-							continue;
+						bool didHit = RayVsSquare(gs.PosXY, moveVecHat, squareCenter, squareRadius, hitT, hitNormal, hitPenetration);
 
-						if (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration))
+						if (didHit && (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration)))
 						{
 							hitObject = true;
 							closestHitT = hitT;
@@ -584,10 +577,9 @@ void AttemptMoveBullet(int index, inout Struct_GameState gs)
 						float hitT = 0.0f;
 						float2 hitNormal = float2(0.0f, 0.0f);
 						float hitPenetration = 0.0f;
-						if (!RayVsDisk(Bullets[index].Pos, moveVecHat, circleCenter, circleRadius, hitT, hitNormal, hitPenetration))
-							continue;
+						bool didHit = RayVsDisk(Bullets[index].Pos, moveVecHat, circleCenter, circleRadius, hitT, hitNormal, hitPenetration);
 
-						if (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration))
+						if (didHit && (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration)))
 						{
 							hitObject = true;
 							closestHitT = hitT;
@@ -610,10 +602,9 @@ void AttemptMoveBullet(int index, inout Struct_GameState gs)
 						float hitT = 0.0f;
 						float2 hitNormal = float2(0.0f, 0.0f);
 						float hitPenetration = 0.0f;
-						if (!RayVsDiagonalTriangle(Bullets[index].Pos, moveVecHat, float2(ix, iy), rightAngleCorner, c_bulletRadiusCollision, hitT, hitNormal, hitPenetration))
-							continue;
+						bool didHit = RayVsDiagonalTriangle(Bullets[index].Pos, moveVecHat, float2(ix, iy), rightAngleCorner, c_bulletRadiusCollision, hitT, hitNormal, hitPenetration);
 
-						if (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration))
+						if (didHit && (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration)))
 						{
 							hitObject = true;
 							closestHitT = hitT;
@@ -630,10 +621,9 @@ void AttemptMoveBullet(int index, inout Struct_GameState gs)
 						float hitT = 0.0f;
 						float2 hitNormal = float2(0.0f, 0.0f);
 						float hitPenetration = 0.0f;
-						if (!RayVsSquare(Bullets[index].Pos, moveVecHat, squareCenter, squareRadius, hitT, hitNormal, hitPenetration))
-							continue;
+						bool didHit = RayVsSquare(Bullets[index].Pos, moveVecHat, squareCenter, squareRadius, hitT, hitNormal, hitPenetration);
 
-						if (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration))
+						if (didHit && (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration)))
 						{
 							hitObject = true;
 							closestHitT = hitT;
@@ -737,10 +727,9 @@ void AttemptMoveEnemy(inout Struct_Enemy enemy, in Struct_GameState gs, in float
 						float hitT = 0.0f;
 						float2 hitNormal = float2(0.0f, 0.0f);
 						float hitPenetration = 0.0f;
-						if (!RayVsDisk(enemy.Pos, moveVecHat, circleCenter, circleRadius, hitT, hitNormal, hitPenetration))
-							continue;
+						bool didHit = RayVsDisk(enemy.Pos, moveVecHat, circleCenter, circleRadius, hitT, hitNormal, hitPenetration);
 
-						if (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration))
+						if (didHit && (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration)))
 						{
 							hitObject = true;
 							closestHitT = hitT;
@@ -763,10 +752,9 @@ void AttemptMoveEnemy(inout Struct_Enemy enemy, in Struct_GameState gs, in float
 						float hitT = 0.0f;
 						float2 hitNormal = float2(0.0f, 0.0f);
 						float hitPenetration = 0.0f;
-						if (!RayVsDiagonalTriangle(enemy.Pos, moveVecHat, float2(ix, iy), rightAngleCorner, c_enemyRadiusCollision, hitT, hitNormal, hitPenetration))
-							continue;
+						bool didHit = RayVsDiagonalTriangle(enemy.Pos, moveVecHat, float2(ix, iy), rightAngleCorner, c_enemyRadiusCollision, hitT, hitNormal, hitPenetration);
 
-						if (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration))
+						if (didHit && (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration)))
 						{
 							hitObject = true;
 							closestHitT = hitT;
@@ -783,10 +771,9 @@ void AttemptMoveEnemy(inout Struct_Enemy enemy, in Struct_GameState gs, in float
 						float hitT = 0.0f;
 						float2 hitNormal = float2(0.0f, 0.0f);
 						float hitPenetration = 0.0f;
-						if (!RayVsSquare(enemy.Pos, moveVecHat, squareCenter, squareRadius, hitT, hitNormal, hitPenetration))
-							continue;
+						bool didHit = RayVsSquare(enemy.Pos, moveVecHat, squareCenter, squareRadius, hitT, hitNormal, hitPenetration);
 
-						if (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration))
+						if (didHit && (hitT < closestHitT || (hitT == closestHitT && hitPenetration > closestHitPenetration)))
 						{
 							hitObject = true;
 							closestHitT = hitT;
