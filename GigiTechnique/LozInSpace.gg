@@ -596,6 +596,7 @@
                     50.0
                 ],
                 "transient": false,
+                "visibility": "Imported",
                 "format": {
                     "type": "Uint"
                 },
