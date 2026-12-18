@@ -40,7 +40,8 @@ namespace LozInSpace
             float ShotTimer = 0.f;  // How long since the player last shot
             uint HP = 0;
             float InvulnTimer = 0.f;
-            float3 Pad1 = {0.f, 0.f, 0.f};
+            uint ShowingDialog = 0;  // 0 is none. 1 is intro. 2 is win.
+            float2 Pad1 = {0.f, 0.f};
         };
 
         struct Struct_Bullet
@@ -181,7 +182,7 @@ namespace LozInSpace
         static const D3D12_RESOURCE_FLAGS texture__loadedTexture_2_flags =  D3D12_RESOURCE_FLAG_NONE;
         const D3D12_RESOURCE_STATES c_texture__loadedTexture_2_endingState = D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
 
-        // Loaded from: art\kenney_space-shooter-remastered\png\ufored.png
+        // Loaded from: art\intro.png
         ID3D12Resource* texture__loadedTexture_3 = nullptr;
         unsigned int texture__loadedTexture_3_size[3] = { 0, 0, 0 };
         unsigned int texture__loadedTexture_3_numMips = 0;
@@ -189,13 +190,29 @@ namespace LozInSpace
         static const D3D12_RESOURCE_FLAGS texture__loadedTexture_3_flags =  D3D12_RESOURCE_FLAG_NONE;
         const D3D12_RESOURCE_STATES c_texture__loadedTexture_3_endingState = D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
 
-        // Loaded from: map.png
+        // Loaded from: art\outro.png
         ID3D12Resource* texture__loadedTexture_4 = nullptr;
         unsigned int texture__loadedTexture_4_size[3] = { 0, 0, 0 };
         unsigned int texture__loadedTexture_4_numMips = 0;
         DXGI_FORMAT texture__loadedTexture_4_format = DXGI_FORMAT_UNKNOWN;
         static const D3D12_RESOURCE_FLAGS texture__loadedTexture_4_flags =  D3D12_RESOURCE_FLAG_NONE;
         const D3D12_RESOURCE_STATES c_texture__loadedTexture_4_endingState = D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
+
+        // Loaded from: art\kenney_space-shooter-remastered\png\ufored.png
+        ID3D12Resource* texture__loadedTexture_5 = nullptr;
+        unsigned int texture__loadedTexture_5_size[3] = { 0, 0, 0 };
+        unsigned int texture__loadedTexture_5_numMips = 0;
+        DXGI_FORMAT texture__loadedTexture_5_format = DXGI_FORMAT_UNKNOWN;
+        static const D3D12_RESOURCE_FLAGS texture__loadedTexture_5_flags =  D3D12_RESOURCE_FLAG_NONE;
+        const D3D12_RESOURCE_STATES c_texture__loadedTexture_5_endingState = D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
+
+        // Loaded from: map.png
+        ID3D12Resource* texture__loadedTexture_6 = nullptr;
+        unsigned int texture__loadedTexture_6_size[3] = { 0, 0, 0 };
+        unsigned int texture__loadedTexture_6_numMips = 0;
+        DXGI_FORMAT texture__loadedTexture_6_format = DXGI_FORMAT_UNKNOWN;
+        static const D3D12_RESOURCE_FLAGS texture__loadedTexture_6_flags =  D3D12_RESOURCE_FLAG_NONE;
+        const D3D12_RESOURCE_STATES c_texture__loadedTexture_6_endingState = D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
 
         Struct__Render_0CB constantBuffer__Render_0CB_cpu;
         ID3D12Resource* constantBuffer__Render_0CB = nullptr;

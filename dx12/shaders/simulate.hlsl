@@ -15,7 +15,8 @@ struct Struct_GameState
     float ShotTimer;
     uint HP;
     float InvulnTimer;
-    float3 Pad1;
+    uint ShowingDialog;
+    float2 Pad1;
 };
 
 struct Struct_Bullet
@@ -80,7 +81,7 @@ RWStructuredBuffer<Struct_GameState> gameState : register(u0);
 StructuredBuffer<uint> Keys : register(t0);
 RWStructuredBuffer<Struct_Bullet> Bullets : register(u1);
 RWStructuredBuffer<Struct_Enemy> Enemies : register(u2);
-Texture2D<float4> _loadedTexture_4 : register(t1);
+Texture2D<float4> _loadedTexture_6 : register(t1);
 ConstantBuffer<Struct__Simulate_0CB> _Simulate_0CB : register(b0);
 
 #line 4
@@ -193,6 +194,7 @@ struct TileIntersectionType
 	static const int circle = 6;
 	static const int teleport_tile = 7;
 	static const int collect_gun = 8;
+	static const int collect_key = 9;
 };
 
 struct MonsterType
@@ -254,7 +256,26 @@ void GetMapTileInfo(in uint mapValue, in uint hasLaser, out MapTileInfo tileInfo
 		}
 
 		// UFO monster
-		case 10: tileInfo.spawnMonsterType = MonsterType::ufo; tileInfo.imageID = 26; tileInfo.tint = float4(0.0f, 0.0f, 0.0f, 0.0f); break;
+		case 0xA: tileInfo.spawnMonsterType = MonsterType::ufo; tileInfo.imageID = 26; tileInfo.tint = float4(0.0f, 0.0f, 0.0f, 0.0f); break;
+
+		// Metal images
+		case 0xB : tileInfo.imageID =  5; tileInfo.intersectionType = TileIntersectionType::square; break; // Solid
+		case 0xC : tileInfo.imageID = 18; tileInfo.intersectionType = TileIntersectionType::lower_right; tileInfo.rotation = DegreesToRadians(270.0f); break;  // diagonal - lower right
+		case 0xD : tileInfo.imageID = 18; tileInfo.intersectionType = TileIntersectionType::lower_left ; tileInfo.rotation = DegreesToRadians(180.0f); break;  // diagonal - lower left
+		case 0xE : tileInfo.imageID = 18; tileInfo.intersectionType = TileIntersectionType::upper_left ; tileInfo.rotation = DegreesToRadians( 90.0f); break;  // diagonal - upper left
+		case 0xF : tileInfo.imageID = 18; tileInfo.intersectionType = TileIntersectionType::upper_right; tileInfo.rotation = DegreesToRadians(  0.0f); break;  // diagonal - upper right
+		case 0x10: tileInfo.imageID = 13; tileInfo.intersectionType = TileIntersectionType::circle; break;
+
+		// Road closed
+		case 0x11 : tileInfo.imageID = 29; tileInfo.intersectionType = TileIntersectionType::square; break; // Solid
+
+		// Collect Key
+		case 0x12:
+		{
+			tileInfo.imageID = 30;
+			tileInfo.intersectionType = TileIntersectionType::collect_key;
+			break;
+		}
 
 		// Unknown tile: make it magenta
 		default: tileInfo.imageID = 26; tileInfo.tint = float4(1.0f, 0.0f, 1.0f, 1.0f); break;
@@ -293,7 +314,7 @@ void SpawnEnemies(inout Struct_GameState gs)
 		for (int ix = 0; ix < c_RoomTiles.x; ++ix)
 		{
 			// Get the info about this tile
-			uint mapValue = (uint)(_loadedTexture_4[mapPixelStart + uint2(ix, iy)]*255.0f).r;
+			uint mapValue = (uint)(_loadedTexture_6[mapPixelStart + uint2(ix, iy)]*255.0f).r;
 			MapTileInfo tileInfo;
 			GetMapTileInfo(mapValue, gs.HasLaser, tileInfo);
 
@@ -344,6 +365,7 @@ void Initialize(inout Struct_GameState gs)
 	gs.RNGSeed = HashInit(uint3(0xcafe, 0xbeef, 0x1337));
 	gs.HP = c_playerMaxHP;
 	gs.InvulnTimer = 0.0f;
+	gs.ShowingDialog = 1;
 	OnNewRoomEntered(gs);
 }
 
@@ -590,7 +612,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 			for (int ix = moveAABB.x; ix <= moveAABB.z; ++ix)
 			{
 				// Get the map value of this tile
-				uint mapValue = (uint)(_loadedTexture_4[mapPixelStart + uint2(ix, iy)]*255.0f).r;
+				uint mapValue = (uint)(_loadedTexture_6[mapPixelStart + uint2(ix, iy)]*255.0f).r;
 
 				// Get the info about this tile
 				MapTileInfo tileInfo;
@@ -691,6 +713,14 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 						float2 playerToTile = tileCenter - gs.PosXY;
 						if (dot(playerToTile, playerToTile) < c_collectGunDist*c_collectGunDist)
 							gs.HasLaser = 1;
+						break;
+					}
+					case TileIntersectionType::collect_key:
+					{
+						float2 tileCenter = float2(ix, iy) + 0.5f;
+						float2 playerToTile = tileCenter - gs.PosXY;
+						if (dot(playerToTile, playerToTile) < c_collectGunDist*c_collectGunDist)
+							gs.ShowingDialog = 2;
 						break;
 					}
 				}
@@ -817,7 +847,7 @@ void AttemptMoveBullet(int index, inout Struct_GameState gs)
 			for (int ix = moveAABB.x; ix <= moveAABB.z; ++ix)
 			{
 				// Get the map value of this tile
-				uint mapValue = (uint)(_loadedTexture_4[mapPixelStart + uint2(ix, iy)]*255.0f).r;
+				uint mapValue = (uint)(_loadedTexture_6[mapPixelStart + uint2(ix, iy)]*255.0f).r;
 
 				// Get the info about this tile
 				MapTileInfo tileInfo;
@@ -967,7 +997,7 @@ void AttemptMoveEnemy(inout Struct_Enemy enemy, in Struct_GameState gs, in float
 			for (int ix = moveAABB.x; ix <= moveAABB.z; ++ix)
 			{
 				// Get the map value of this tile
-				uint mapValue = (uint)(_loadedTexture_4[mapPixelStart + uint2(ix, iy)]*255.0f).r;
+				uint mapValue = (uint)(_loadedTexture_6[mapPixelStart + uint2(ix, iy)]*255.0f).r;
 
 				// Get the info about this tile
 				MapTileInfo tileInfo;
@@ -1151,7 +1181,7 @@ void SimulateEnemy(inout Struct_Enemy enemy, in Struct_GameState gs)
 }
 
 [numthreads(8, 8, 1)]
-#line 1070
+#line 1099
 void mainSim(uint3 DTid : SV_DispatchThreadID)
 {
 	// Initialize state
@@ -1159,25 +1189,33 @@ void mainSim(uint3 DTid : SV_DispatchThreadID)
 	if (_Simulate_0CB.FrameIndex == 0 || gs.HP == 0)
 		Initialize(gs);
 
-	// Get input
-	float2 thrustVec = float2(0.0f, 0.0f);
-	if (KeyPressed(KEY_LEFT) || KeyPressed(KEY_A))
-		thrustVec.x -= 1.0f;
-
-	if (KeyPressed(KEY_RIGHT) || KeyPressed(KEY_D))
-		thrustVec.x += 1.0f;
-
-	if (KeyPressed(KEY_UP) || KeyPressed(KEY_W))
-		thrustVec.y -= 1.0f;
-
-	if (KeyPressed(KEY_DOWN) || KeyPressed(KEY_S))
-		thrustVec.y += 1.0f;
-
-	// Acceleration
-	if (any(thrustVec != 0.0f))
+	if (gs.ShowingDialog != 0)
 	{
-		thrustVec = normalize(thrustVec);
-		gs.Velocity += thrustVec * c_playerAccel * _Simulate_0CB.iTimeDelta;
+		if (_Simulate_0CB.MouseState.z != 0)
+			gs.ShowingDialog = 0;
+	}
+	else
+	{
+		// Get input
+		float2 thrustVec = float2(0.0f, 0.0f);
+		if (KeyPressed(KEY_LEFT) || KeyPressed(KEY_A))
+			thrustVec.x -= 1.0f;
+
+		if (KeyPressed(KEY_RIGHT) || KeyPressed(KEY_D))
+			thrustVec.x += 1.0f;
+
+		if (KeyPressed(KEY_UP) || KeyPressed(KEY_W))
+			thrustVec.y -= 1.0f;
+
+		if (KeyPressed(KEY_DOWN) || KeyPressed(KEY_S))
+			thrustVec.y += 1.0f;
+
+		// Acceleration
+		if (any(thrustVec != 0.0f))
+		{
+			thrustVec = normalize(thrustVec);
+			gs.Velocity += thrustVec * c_playerAccel * _Simulate_0CB.iTimeDelta;
+		}
 	}
 
 	// drag

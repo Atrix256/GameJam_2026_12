@@ -79,7 +79,7 @@ namespace LozInSpace
             ranges[3].RegisterSpace = 0;
             ranges[3].OffsetInDescriptorsFromTableStart = 3;
 
-            // _loadedTexture_4
+            // _loadedTexture_6
             ranges[4].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
             ranges[4].NumDescriptors = 1;
             ranges[4].BaseShaderRegister = 1;
@@ -146,7 +146,7 @@ namespace LozInSpace
             samplers[1].RegisterSpace = 0;
             samplers[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
 
-            D3D12_DESCRIPTOR_RANGE ranges[10];
+            D3D12_DESCRIPTOR_RANGE ranges[12];
 
             // color
             ranges[0].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_UAV;
@@ -211,14 +211,28 @@ namespace LozInSpace
             ranges[8].RegisterSpace = 0;
             ranges[8].OffsetInDescriptorsFromTableStart = 8;
 
-            // _Render_0CB
-            ranges[9].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_CBV;
+            // _loadedTexture_5
+            ranges[9].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
             ranges[9].NumDescriptors = 1;
-            ranges[9].BaseShaderRegister = 0;
+            ranges[9].BaseShaderRegister = 8;
             ranges[9].RegisterSpace = 0;
             ranges[9].OffsetInDescriptorsFromTableStart = 9;
 
-            if(!DX12Utils::MakeRootSig(device, ranges, 10, samplers, 2, &ContextInternal::computeShader_Render_rootSig, (c_debugNames ? L"Render" : nullptr), Context::LogFn))
+            // _loadedTexture_6
+            ranges[10].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+            ranges[10].NumDescriptors = 1;
+            ranges[10].BaseShaderRegister = 9;
+            ranges[10].RegisterSpace = 0;
+            ranges[10].OffsetInDescriptorsFromTableStart = 10;
+
+            // _Render_0CB
+            ranges[11].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_CBV;
+            ranges[11].NumDescriptors = 1;
+            ranges[11].BaseShaderRegister = 0;
+            ranges[11].RegisterSpace = 0;
+            ranges[11].OffsetInDescriptorsFromTableStart = 11;
+
+            if(!DX12Utils::MakeRootSig(device, ranges, 12, samplers, 2, &ContextInternal::computeShader_Render_rootSig, (c_debugNames ? L"Render" : nullptr), Context::LogFn))
                 return false;
 
             ShaderCompilationInfo shaderCompilationInfo;
@@ -916,18 +930,32 @@ namespace LozInSpace
             m_internal.texture__loadedTexture_2 = nullptr;
         }
 
-        // Loaded from: art\kenney_space-shooter-remastered\png\ufored.png
+        // Loaded from: art\intro.png
         if(m_internal.texture__loadedTexture_3)
         {
             s_delayedRelease.Add(m_internal.texture__loadedTexture_3);
             m_internal.texture__loadedTexture_3 = nullptr;
         }
 
-        // Loaded from: map.png
+        // Loaded from: art\outro.png
         if(m_internal.texture__loadedTexture_4)
         {
             s_delayedRelease.Add(m_internal.texture__loadedTexture_4);
             m_internal.texture__loadedTexture_4 = nullptr;
+        }
+
+        // Loaded from: art\kenney_space-shooter-remastered\png\ufored.png
+        if(m_internal.texture__loadedTexture_5)
+        {
+            s_delayedRelease.Add(m_internal.texture__loadedTexture_5);
+            m_internal.texture__loadedTexture_5 = nullptr;
+        }
+
+        // Loaded from: map.png
+        if(m_internal.texture__loadedTexture_6)
+        {
+            s_delayedRelease.Add(m_internal.texture__loadedTexture_6);
+            m_internal.texture__loadedTexture_6 = nullptr;
         }
 
         // _Render_0CB
@@ -950,7 +978,7 @@ namespace LozInSpace
         // reset the timer index
         s_timerIndex = 0;
 
-        ScopedPerfEvent scopedPerf("LozInSpace", commandList, 14);
+        ScopedPerfEvent scopedPerf("LozInSpace", commandList, 16);
 
         std::chrono::high_resolution_clock::time_point startPointCPUTechnique;
         if(context->m_profile)
@@ -1118,7 +1146,7 @@ namespace LozInSpace
                 { context->m_input.buffer_Keys, context->m_input.buffer_Keys_format, DX12Utils::AccessType::SRV, DX12Utils::ResourceType::Buffer, false, context->m_input.buffer_Keys_stride, context->m_input.buffer_Keys_count, 0, 0, 0, false },
                 { context->m_internal.buffer_Bullets, context->m_internal.buffer_Bullets_format, DX12Utils::AccessType::UAV, DX12Utils::ResourceType::Buffer, false, context->m_internal.buffer_Bullets_stride, context->m_internal.buffer_Bullets_count, 0, 0, 0, false },
                 { context->m_internal.buffer_Enemies, context->m_internal.buffer_Enemies_format, DX12Utils::AccessType::UAV, DX12Utils::ResourceType::Buffer, false, context->m_internal.buffer_Enemies_stride, context->m_internal.buffer_Enemies_count, 0, 0, 0, false },
-                { context->m_internal.texture__loadedTexture_4, context->m_internal.texture__loadedTexture_4_format, DX12Utils::AccessType::SRV, DX12Utils::ResourceType::Texture2D, false, 0, 0, 0, 0, 0, false },
+                { context->m_internal.texture__loadedTexture_6, context->m_internal.texture__loadedTexture_6_format, DX12Utils::AccessType::SRV, DX12Utils::ResourceType::Texture2D, false, 0, 0, 0, 0, 0, false },
                 { context->m_internal.constantBuffer__Simulate_0CB, DXGI_FORMAT_UNKNOWN, DX12Utils::AccessType::CBV, DX12Utils::ResourceType::Buffer, false, 256, 1, 0, 0, 0, false }
             };
 
@@ -1198,10 +1226,12 @@ namespace LozInSpace
                 { context->m_internal.texture__loadedTexture_2, context->m_internal.texture__loadedTexture_2_format, DX12Utils::AccessType::SRV, DX12Utils::ResourceType::Texture2D, false, 0, 0, 0, 0, 0, false },
                 { context->m_internal.texture__loadedTexture_3, context->m_internal.texture__loadedTexture_3_format, DX12Utils::AccessType::SRV, DX12Utils::ResourceType::Texture2D, false, 0, 0, 0, 0, 0, false },
                 { context->m_internal.texture__loadedTexture_4, context->m_internal.texture__loadedTexture_4_format, DX12Utils::AccessType::SRV, DX12Utils::ResourceType::Texture2D, false, 0, 0, 0, 0, 0, false },
+                { context->m_internal.texture__loadedTexture_5, context->m_internal.texture__loadedTexture_5_format, DX12Utils::AccessType::SRV, DX12Utils::ResourceType::Texture2D, false, 0, 0, 0, 0, 0, false },
+                { context->m_internal.texture__loadedTexture_6, context->m_internal.texture__loadedTexture_6_format, DX12Utils::AccessType::SRV, DX12Utils::ResourceType::Texture2D, false, 0, 0, 0, 0, 0, false },
                 { context->m_internal.constantBuffer__Render_0CB, DXGI_FORMAT_UNKNOWN, DX12Utils::AccessType::CBV, DX12Utils::ResourceType::Buffer, false, 256, 1, 0, 0, 0, false }
             };
 
-            D3D12_GPU_DESCRIPTOR_HANDLE descriptorTable = GetDescriptorTable(device, s_srvHeap, descriptors, 10, Context::LogFn);
+            D3D12_GPU_DESCRIPTOR_HANDLE descriptorTable = GetDescriptorTable(device, s_srvHeap, descriptors, 12, Context::LogFn);
             commandList->SetComputeRootDescriptorTable(0, descriptorTable);
 
             unsigned int baseDispatchSize[3] = {
@@ -1550,9 +1580,117 @@ namespace LozInSpace
         }
 
         // _loadedTexture_3
-        // Loaded from: art\kenney_space-shooter-remastered\png\ufored.png
+        // Loaded from: art\intro.png
         {
             if (!m_internal.texture__loadedTexture_3)
+            {
+                // Load the texture
+                std::vector<DX12Utils::TextureCache::Texture> loadedTextureSlices;
+                DX12Utils::DXGI_FORMAT_Info formatInfo = DX12Utils::Get_DXGI_FORMAT_Info(DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, Context::LogFn);
+                DX12Utils::TextureCache::Type desiredType = DX12Utils::TextureCache::Type::U8;
+                if (formatInfo.channelType == DX12Utils::DXGI_FORMAT_Info::ChannelType::_uint8_t)
+                    desiredType = DX12Utils::TextureCache::Type::U8;
+                else if (formatInfo.channelType == DX12Utils::DXGI_FORMAT_Info::ChannelType::_float)
+                    desiredType = DX12Utils::TextureCache::Type::F32;
+                else
+                    Context::LogFn(LogLevel::Error, "Unhandled channel type for image: art/intro.png");
+
+                char loadedTextureFileName[1024];
+                sprintf_s(loadedTextureFileName, "%lsassets/art/intro.png", s_techniqueLocation.c_str());
+
+                loadedTextureSlices.push_back(DX12Utils::TextureCache::GetAs(loadedTextureFileName, true, desiredType, formatInfo.sRGB, formatInfo.channelCount));
+                DX12Utils::TextureCache::Texture& loadedTexture = loadedTextureSlices[0];
+                if(!loadedTexture.Valid())
+                    Context::LogFn(LogLevel::Error, "Could not load image: art/intro.png");
+
+                unsigned int size[3] = { (unsigned int)loadedTexture.width, (unsigned int)loadedTexture.height, 1 };
+
+                unsigned int desiredNumMips = 1;
+                {
+                    int maxSize = max(size[0], size[1]);
+                    while (maxSize > 1)
+                    {
+                        maxSize /= 2;
+                        desiredNumMips++;
+                    }
+                }
+
+                // Create the texture
+                dirty = true;
+                m_internal.texture__loadedTexture_3_size[0] = size[0];
+                m_internal.texture__loadedTexture_3_size[1] = size[1];
+                m_internal.texture__loadedTexture_3_size[2] = size[2];
+                m_internal.texture__loadedTexture_3_numMips = desiredNumMips;
+                m_internal.texture__loadedTexture_3_format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+                m_internal.texture__loadedTexture_3 = DX12Utils::CreateTexture(device, size, desiredNumMips, m_internal.texture__loadedTexture_3_format, m_internal.texture__loadedTexture_3_flags, D3D12_RESOURCE_STATE_COPY_DEST, DX12Utils::ResourceType::Texture2D, (c_debugNames ? L"_loadedTexture_3" : nullptr), Context::LogFn);
+
+
+                std::vector<unsigned char> pixels;
+                for (const DX12Utils::TextureCache::Texture& texture : loadedTextureSlices)
+                    pixels.insert(pixels.end(), texture.pixels.begin(), texture.pixels.end());
+
+                DX12Utils::UploadTextureToGPUAndMakeMips(device, commandList, s_ubTracker, m_internal.texture__loadedTexture_3, pixels, size, desiredNumMips, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE, LogFn);
+            }
+        }
+
+        // _loadedTexture_4
+        // Loaded from: art\outro.png
+        {
+            if (!m_internal.texture__loadedTexture_4)
+            {
+                // Load the texture
+                std::vector<DX12Utils::TextureCache::Texture> loadedTextureSlices;
+                DX12Utils::DXGI_FORMAT_Info formatInfo = DX12Utils::Get_DXGI_FORMAT_Info(DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, Context::LogFn);
+                DX12Utils::TextureCache::Type desiredType = DX12Utils::TextureCache::Type::U8;
+                if (formatInfo.channelType == DX12Utils::DXGI_FORMAT_Info::ChannelType::_uint8_t)
+                    desiredType = DX12Utils::TextureCache::Type::U8;
+                else if (formatInfo.channelType == DX12Utils::DXGI_FORMAT_Info::ChannelType::_float)
+                    desiredType = DX12Utils::TextureCache::Type::F32;
+                else
+                    Context::LogFn(LogLevel::Error, "Unhandled channel type for image: art/outro.png");
+
+                char loadedTextureFileName[1024];
+                sprintf_s(loadedTextureFileName, "%lsassets/art/outro.png", s_techniqueLocation.c_str());
+
+                loadedTextureSlices.push_back(DX12Utils::TextureCache::GetAs(loadedTextureFileName, true, desiredType, formatInfo.sRGB, formatInfo.channelCount));
+                DX12Utils::TextureCache::Texture& loadedTexture = loadedTextureSlices[0];
+                if(!loadedTexture.Valid())
+                    Context::LogFn(LogLevel::Error, "Could not load image: art/outro.png");
+
+                unsigned int size[3] = { (unsigned int)loadedTexture.width, (unsigned int)loadedTexture.height, 1 };
+
+                unsigned int desiredNumMips = 1;
+                {
+                    int maxSize = max(size[0], size[1]);
+                    while (maxSize > 1)
+                    {
+                        maxSize /= 2;
+                        desiredNumMips++;
+                    }
+                }
+
+                // Create the texture
+                dirty = true;
+                m_internal.texture__loadedTexture_4_size[0] = size[0];
+                m_internal.texture__loadedTexture_4_size[1] = size[1];
+                m_internal.texture__loadedTexture_4_size[2] = size[2];
+                m_internal.texture__loadedTexture_4_numMips = desiredNumMips;
+                m_internal.texture__loadedTexture_4_format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+                m_internal.texture__loadedTexture_4 = DX12Utils::CreateTexture(device, size, desiredNumMips, m_internal.texture__loadedTexture_4_format, m_internal.texture__loadedTexture_4_flags, D3D12_RESOURCE_STATE_COPY_DEST, DX12Utils::ResourceType::Texture2D, (c_debugNames ? L"_loadedTexture_4" : nullptr), Context::LogFn);
+
+
+                std::vector<unsigned char> pixels;
+                for (const DX12Utils::TextureCache::Texture& texture : loadedTextureSlices)
+                    pixels.insert(pixels.end(), texture.pixels.begin(), texture.pixels.end());
+
+                DX12Utils::UploadTextureToGPUAndMakeMips(device, commandList, s_ubTracker, m_internal.texture__loadedTexture_4, pixels, size, desiredNumMips, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE, LogFn);
+            }
+        }
+
+        // _loadedTexture_5
+        // Loaded from: art\kenney_space-shooter-remastered\png\ufored.png
+        {
+            if (!m_internal.texture__loadedTexture_5)
             {
                 // Load the texture
                 std::vector<DX12Utils::TextureCache::Texture> loadedTextureSlices;
@@ -1587,26 +1725,26 @@ namespace LozInSpace
 
                 // Create the texture
                 dirty = true;
-                m_internal.texture__loadedTexture_3_size[0] = size[0];
-                m_internal.texture__loadedTexture_3_size[1] = size[1];
-                m_internal.texture__loadedTexture_3_size[2] = size[2];
-                m_internal.texture__loadedTexture_3_numMips = desiredNumMips;
-                m_internal.texture__loadedTexture_3_format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
-                m_internal.texture__loadedTexture_3 = DX12Utils::CreateTexture(device, size, desiredNumMips, m_internal.texture__loadedTexture_3_format, m_internal.texture__loadedTexture_3_flags, D3D12_RESOURCE_STATE_COPY_DEST, DX12Utils::ResourceType::Texture2D, (c_debugNames ? L"_loadedTexture_3" : nullptr), Context::LogFn);
+                m_internal.texture__loadedTexture_5_size[0] = size[0];
+                m_internal.texture__loadedTexture_5_size[1] = size[1];
+                m_internal.texture__loadedTexture_5_size[2] = size[2];
+                m_internal.texture__loadedTexture_5_numMips = desiredNumMips;
+                m_internal.texture__loadedTexture_5_format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+                m_internal.texture__loadedTexture_5 = DX12Utils::CreateTexture(device, size, desiredNumMips, m_internal.texture__loadedTexture_5_format, m_internal.texture__loadedTexture_5_flags, D3D12_RESOURCE_STATE_COPY_DEST, DX12Utils::ResourceType::Texture2D, (c_debugNames ? L"_loadedTexture_5" : nullptr), Context::LogFn);
 
 
                 std::vector<unsigned char> pixels;
                 for (const DX12Utils::TextureCache::Texture& texture : loadedTextureSlices)
                     pixels.insert(pixels.end(), texture.pixels.begin(), texture.pixels.end());
 
-                DX12Utils::UploadTextureToGPUAndMakeMips(device, commandList, s_ubTracker, m_internal.texture__loadedTexture_3, pixels, size, desiredNumMips, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE, LogFn);
+                DX12Utils::UploadTextureToGPUAndMakeMips(device, commandList, s_ubTracker, m_internal.texture__loadedTexture_5, pixels, size, desiredNumMips, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE, LogFn);
             }
         }
 
-        // _loadedTexture_4
+        // _loadedTexture_6
         // Loaded from: map.png
         {
-            if (!m_internal.texture__loadedTexture_4)
+            if (!m_internal.texture__loadedTexture_6)
             {
                 // Load the texture
                 std::vector<DX12Utils::TextureCache::Texture> loadedTextureSlices;
@@ -1633,19 +1771,19 @@ namespace LozInSpace
 
                 // Create the texture
                 dirty = true;
-                m_internal.texture__loadedTexture_4_size[0] = size[0];
-                m_internal.texture__loadedTexture_4_size[1] = size[1];
-                m_internal.texture__loadedTexture_4_size[2] = size[2];
-                m_internal.texture__loadedTexture_4_numMips = desiredNumMips;
-                m_internal.texture__loadedTexture_4_format = DXGI_FORMAT_R8G8B8A8_UNORM;
-                m_internal.texture__loadedTexture_4 = DX12Utils::CreateTexture(device, size, desiredNumMips, m_internal.texture__loadedTexture_4_format, m_internal.texture__loadedTexture_4_flags, D3D12_RESOURCE_STATE_COPY_DEST, DX12Utils::ResourceType::Texture2D, (c_debugNames ? L"_loadedTexture_4" : nullptr), Context::LogFn);
+                m_internal.texture__loadedTexture_6_size[0] = size[0];
+                m_internal.texture__loadedTexture_6_size[1] = size[1];
+                m_internal.texture__loadedTexture_6_size[2] = size[2];
+                m_internal.texture__loadedTexture_6_numMips = desiredNumMips;
+                m_internal.texture__loadedTexture_6_format = DXGI_FORMAT_R8G8B8A8_UNORM;
+                m_internal.texture__loadedTexture_6 = DX12Utils::CreateTexture(device, size, desiredNumMips, m_internal.texture__loadedTexture_6_format, m_internal.texture__loadedTexture_6_flags, D3D12_RESOURCE_STATE_COPY_DEST, DX12Utils::ResourceType::Texture2D, (c_debugNames ? L"_loadedTexture_6" : nullptr), Context::LogFn);
 
 
                 std::vector<unsigned char> pixels;
                 for (const DX12Utils::TextureCache::Texture& texture : loadedTextureSlices)
                     pixels.insert(pixels.end(), texture.pixels.begin(), texture.pixels.end());
 
-                DX12Utils::UploadTextureToGPUAndMakeMips(device, commandList, s_ubTracker, m_internal.texture__loadedTexture_4, pixels, size, desiredNumMips, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE, LogFn);
+                DX12Utils::UploadTextureToGPUAndMakeMips(device, commandList, s_ubTracker, m_internal.texture__loadedTexture_6, pixels, size, desiredNumMips, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE, LogFn);
             }
         }
 

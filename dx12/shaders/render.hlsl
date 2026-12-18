@@ -13,7 +13,8 @@ struct Struct_GameState
     float ShotTimer;
     uint HP;
     float InvulnTimer;
-    float3 Pad1;
+    uint ShowingDialog;
+    float2 Pad1;
 };
 
 struct Struct_Bullet
@@ -78,6 +79,8 @@ Texture2DArray<float4> _loadedTexture_1 : register(t4);
 Texture2D<float4> _loadedTexture_2 : register(t5);
 Texture2D<float4> _loadedTexture_3 : register(t6);
 Texture2D<float4> _loadedTexture_4 : register(t7);
+Texture2D<float4> _loadedTexture_5 : register(t8);
+Texture2D<float4> _loadedTexture_6 : register(t9);
 ConstantBuffer<Struct__Render_0CB> _Render_0CB : register(b0);
 
 #line 2
@@ -190,6 +193,7 @@ struct TileIntersectionType
 	static const int circle = 6;
 	static const int teleport_tile = 7;
 	static const int collect_gun = 8;
+	static const int collect_key = 9;
 };
 
 struct MonsterType
@@ -251,7 +255,26 @@ void GetMapTileInfo(in uint mapValue, in uint hasLaser, out MapTileInfo tileInfo
 		}
 
 		// UFO monster
-		case 10: tileInfo.spawnMonsterType = MonsterType::ufo; tileInfo.imageID = 26; tileInfo.tint = float4(0.0f, 0.0f, 0.0f, 0.0f); break;
+		case 0xA: tileInfo.spawnMonsterType = MonsterType::ufo; tileInfo.imageID = 26; tileInfo.tint = float4(0.0f, 0.0f, 0.0f, 0.0f); break;
+
+		// Metal images
+		case 0xB : tileInfo.imageID =  5; tileInfo.intersectionType = TileIntersectionType::square; break; // Solid
+		case 0xC : tileInfo.imageID = 18; tileInfo.intersectionType = TileIntersectionType::lower_right; tileInfo.rotation = DegreesToRadians(270.0f); break;  // diagonal - lower right
+		case 0xD : tileInfo.imageID = 18; tileInfo.intersectionType = TileIntersectionType::lower_left ; tileInfo.rotation = DegreesToRadians(180.0f); break;  // diagonal - lower left
+		case 0xE : tileInfo.imageID = 18; tileInfo.intersectionType = TileIntersectionType::upper_left ; tileInfo.rotation = DegreesToRadians( 90.0f); break;  // diagonal - upper left
+		case 0xF : tileInfo.imageID = 18; tileInfo.intersectionType = TileIntersectionType::upper_right; tileInfo.rotation = DegreesToRadians(  0.0f); break;  // diagonal - upper right
+		case 0x10: tileInfo.imageID = 13; tileInfo.intersectionType = TileIntersectionType::circle; break;
+
+		// Road closed
+		case 0x11 : tileInfo.imageID = 29; tileInfo.intersectionType = TileIntersectionType::square; break; // Solid
+
+		// Collect Key
+		case 0x12:
+		{
+			tileInfo.imageID = 30;
+			tileInfo.intersectionType = TileIntersectionType::collect_key;
+			break;
+		}
 
 		// Unknown tile: make it magenta
 		default: tileInfo.imageID = 26; tileInfo.tint = float4(1.0f, 0.0f, 1.0f, 1.0f); break;
@@ -358,16 +381,43 @@ float3 DrawHealthbar(uint2 px, Struct_GameState gs, in float3 texel)
 	if (xPercent < hpPercent)
 		texel = float3(1.0f, 0.0f, 0.0f);
 
-/*
-	uint2 pxTile = floor(float2(relpx) * c_minimapTileModulus / float2(c_minimapSize));
-	pxTile = pxTile % c_minimapTileModulus;
-	pxTile.y = c_minimapTileModulus.y - pxTile.y - 1;
-
-	if (all(pxTile == (roomTile % c_minimapTileModulus)))
-		texel = float3(0.0f, 1.0f, 0.0f);
-*/
-
 	return texel;
+}
+
+float3 DrawDialog(uint2 px, Struct_GameState gs, in float3 texel)
+{
+	if (gs.ShowingDialog == 0)
+		return texel;
+
+	texel = lerp(texel, float3(0.0f, 0.0f, 0.0f), 0.75f);
+
+	float2 screenUV = float2(px) / float2(_Render_0CB.RenderSize);
+
+	uint2 imageSize = uint2(100, 100);
+	
+	if (gs.ShowingDialog == 1)
+		_loadedTexture_3.GetDimensions(imageSize.x, imageSize.y);
+	else if (gs.ShowingDialog == 2)
+		_loadedTexture_4.GetDimensions(imageSize.x, imageSize.y);
+
+	int2 dialogPos = (int2(_Render_0CB.RenderSize) - int2(imageSize)) / 2;
+	int2 relpx = int2(px) - dialogPos;
+
+	if (any(relpx < 0) || any(relpx >= imageSize))
+		return texel;
+
+	float2 uv = float2(relpx) / float2(imageSize);
+	float2 uvx = uv + float2(1.0f, 0.0f) / float2( _Render_0CB.RenderSize);
+	float2 uvy = uv + float2(0.0f, 1.0f) / float2( _Render_0CB.RenderSize);
+
+	float4 texPxColor = float4(0.0f, 0.0f, 0.0f, 1.0f);
+
+	if (gs.ShowingDialog == 1)
+		texPxColor = _loadedTexture_3.SampleGrad(linearClampSampler, uv, uvx-uv, uvy-uv);
+	else if (gs.ShowingDialog == 2)
+		texPxColor = _loadedTexture_4.SampleGrad(linearClampSampler, uv, uvx-uv, uvy-uv);
+
+	return lerp(texel, texPxColor.rgb, texPxColor.a);
 }
 
 float3 DrawBullets(float2 pxTile, float3 texel)
@@ -419,7 +469,7 @@ float3 DrawEnemies(float2 pxTile, float3 texel)
 
 					float3 tint = float3(1.0f, hpPercent, hpPercent);
 
-					float4 enemyColor = _loadedTexture_3.SampleGrad(linearClampSampler, uv, uvx-uv, uvy-uv);
+					float4 enemyColor = _loadedTexture_5.SampleGrad(linearClampSampler, uv, uvx-uv, uvy-uv);
 					texel = lerp(texel, enemyColor.rgb*tint, enemyColor.a);
 				}
 				break;
@@ -431,7 +481,7 @@ float3 DrawEnemies(float2 pxTile, float3 texel)
 }
 
 [numthreads(8, 8, 1)]
-#line 351
+#line 398
 void mainRender(uint3 DTid : SV_DispatchThreadID)
 {
 	// Get the game state
@@ -450,7 +500,7 @@ void mainRender(uint3 DTid : SV_DispatchThreadID)
 	tileCoord.y = c_MapRooms.y - tileCoord.y - 1;
 	uint2 mapPixelStart = tileCoord * c_RoomTiles;
 
-	uint mapValue = (uint)(_loadedTexture_4[mapPixelStart + uint2(tilexy)]*255.0f).r;
+	uint mapValue = (uint)(_loadedTexture_6[mapPixelStart + uint2(tilexy)]*255.0f).r;
 
 	// Draw the background
 	float3 texel = DrawBackground(screenUV, gs.Time);
@@ -480,8 +530,11 @@ void mainRender(uint3 DTid : SV_DispatchThreadID)
 		texel.rgb = lerp(texel.rgb, float3(1.0f, 0.0f, 0.0f), pow(distFromCenter, 2.0f) * 0.5f * (1.0f - hpPercent));
 	}
 
+	// Draw dialogs
+	texel = DrawDialog(px, gs, texel);
+
 	color[px] = float4(LinearToSRGB(texel), 1.0f);
-	//Debug[px] = float4(_loadedTexture_4[mapPixelStart + uint2(tilexy)]*255.0f);
+	//Debug[px] = float4(_loadedTexture_6[mapPixelStart + uint2(tilexy)]*255.0f);
 }
 
 /*
