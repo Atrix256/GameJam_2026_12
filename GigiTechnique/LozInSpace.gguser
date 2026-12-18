@@ -5,15 +5,15 @@
     },
     "snapshot": {
         "resourceViewNodeIndex": 1,
-        "resourceViewResourceIndex": 10,
+        "resourceViewResourceIndex": 12,
         "cameraPos": [
-            -40.01130294799805,
-            -31.028358459472658,
-            197.5190887451172
+            -80.70806884765625,
+            -42.6909294128418,
+            238.70571899414063
         ],
         "cameraAltitudeAzimuth": [
-            -0.17000001668930055,
-            0.009999637492001057
+            -1.054999828338623,
+            0.16999953985214234
         ],
         "savedVariables": [
             {

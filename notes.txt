@@ -1,6 +1,3 @@
-* when collect key, put up win dialog and stop game?
-* write instructions - could have a modal dialog to explain.
-
 * update dx12 and webgpu when done
  * update demofox.org copy too (LozInSpace. Using cyberduck)
  * also send to loki

@@ -386,8 +386,13 @@
                     "type": "Float"
                 },
                 {
+                    "name": "ShowingDialog",
+                    "type": "Uint",
+                    "comment": "0 is none. 1 is intro. 2 is win."
+                },
+                {
                     "name": "Pad1",
-                    "type": "Float3"
+                    "type": "Float2"
                 }
             ]
         },

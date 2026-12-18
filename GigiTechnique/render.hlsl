@@ -102,16 +102,43 @@ float3 DrawHealthbar(uint2 px, Struct_GameState gs, in float3 texel)
 	if (xPercent < hpPercent)
 		texel = float3(1.0f, 0.0f, 0.0f);
 
-/*
-	uint2 pxTile = floor(float2(relpx) * c_minimapTileModulus / float2(c_minimapSize));
-	pxTile = pxTile % c_minimapTileModulus;
-	pxTile.y = c_minimapTileModulus.y - pxTile.y - 1;
-
-	if (all(pxTile == (roomTile % c_minimapTileModulus)))
-		texel = float3(0.0f, 1.0f, 0.0f);
-*/
-
 	return texel;
+}
+
+float3 DrawDialog(uint2 px, Struct_GameState gs, in float3 texel)
+{
+	if (gs.ShowingDialog == 0)
+		return texel;
+
+	texel = lerp(texel, float3(0.0f, 0.0f, 0.0f), 0.75f);
+
+	float2 screenUV = float2(px) / float2(/*$(Variable:RenderSize)*/);
+
+	uint2 imageSize = uint2(100, 100);
+	
+	if (gs.ShowingDialog == 1)
+		/*$(Image2D:Art/intro.png:RGBA8_Unorm_sRGB:float4:true:true)*/.GetDimensions(imageSize.x, imageSize.y);
+	else if (gs.ShowingDialog == 2)
+		/*$(Image2D:Art/outro.png:RGBA8_Unorm_sRGB:float4:true:true)*/.GetDimensions(imageSize.x, imageSize.y);
+
+	int2 dialogPos = (int2(/*$(Variable:RenderSize)*/) - int2(imageSize)) / 2;
+	int2 relpx = int2(px) - dialogPos;
+
+	if (any(relpx < 0) || any(relpx >= imageSize))
+		return texel;
+
+	float2 uv = float2(relpx) / float2(imageSize);
+	float2 uvx = uv + float2(1.0f, 0.0f) / float2( /*$(Variable:RenderSize)*/);
+	float2 uvy = uv + float2(0.0f, 1.0f) / float2( /*$(Variable:RenderSize)*/);
+
+	float4 texPxColor = float4(0.0f, 0.0f, 0.0f, 1.0f);
+
+	if (gs.ShowingDialog == 1)
+		texPxColor = /*$(Image2D:Art/intro.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearClampSampler, uv, uvx-uv, uvy-uv);
+	else if (gs.ShowingDialog == 2)
+		texPxColor = /*$(Image2D:Art/outro.png:RGBA8_Unorm_sRGB:float4:true:true)*/.SampleGrad(linearClampSampler, uv, uvx-uv, uvy-uv);
+
+	return lerp(texel, texPxColor.rgb, texPxColor.a);
 }
 
 float3 DrawBullets(float2 pxTile, float3 texel)
@@ -221,6 +248,9 @@ float3 DrawEnemies(float2 pxTile, float3 texel)
 		float distFromCenter = saturate(length(screenUV * 2.0f - 1.0f));
 		texel.rgb = lerp(texel.rgb, float3(1.0f, 0.0f, 0.0f), pow(distFromCenter, 2.0f) * 0.5f * (1.0f - hpPercent));
 	}
+
+	// Draw dialogs
+	texel = DrawDialog(px, gs, texel);
 
 	color[px] = float4(LinearToSRGB(texel), 1.0f);
 	//Debug[px] = float4(/*$(Image2D:map.png:RGBA8_Unorm:float4:false:false)*/[mapPixelStart + uint2(tilexy)]*255.0f);

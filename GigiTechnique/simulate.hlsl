@@ -87,6 +87,7 @@ void Initialize(inout Struct_GameState gs)
 	gs.RNGSeed = HashInit(uint3(0xcafe, 0xbeef, 0x1337));
 	gs.HP = c_playerMaxHP;
 	gs.InvulnTimer = 0.0f;
+	gs.ShowingDialog = 1;
 	OnNewRoomEntered(gs);
 }
 
@@ -434,6 +435,14 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 						float2 playerToTile = tileCenter - gs.PosXY;
 						if (dot(playerToTile, playerToTile) < c_collectGunDist*c_collectGunDist)
 							gs.HasLaser = 1;
+						break;
+					}
+					case TileIntersectionType::collect_key:
+					{
+						float2 tileCenter = float2(ix, iy) + 0.5f;
+						float2 playerToTile = tileCenter - gs.PosXY;
+						if (dot(playerToTile, playerToTile) < c_collectGunDist*c_collectGunDist)
+							gs.ShowingDialog = 2;
 						break;
 					}
 				}
@@ -900,25 +909,33 @@ void SimulateEnemy(inout Struct_Enemy enemy, in Struct_GameState gs)
 	if (/*$(Variable:FrameIndex)*/ == 0 || gs.HP == 0)
 		Initialize(gs);
 
-	// Get input
-	float2 thrustVec = float2(0.0f, 0.0f);
-	if (KeyPressed(KEY_LEFT) || KeyPressed(KEY_A))
-		thrustVec.x -= 1.0f;
-
-	if (KeyPressed(KEY_RIGHT) || KeyPressed(KEY_D))
-		thrustVec.x += 1.0f;
-
-	if (KeyPressed(KEY_UP) || KeyPressed(KEY_W))
-		thrustVec.y -= 1.0f;
-
-	if (KeyPressed(KEY_DOWN) || KeyPressed(KEY_S))
-		thrustVec.y += 1.0f;
-
-	// Acceleration
-	if (any(thrustVec != 0.0f))
+	if (gs.ShowingDialog != 0)
 	{
-		thrustVec = normalize(thrustVec);
-		gs.Velocity += thrustVec * c_playerAccel * /*$(Variable:iTimeDelta)*/;
+		if (/*$(Variable:MouseState)*/.z != 0)
+			gs.ShowingDialog = 0;
+	}
+	else
+	{
+		// Get input
+		float2 thrustVec = float2(0.0f, 0.0f);
+		if (KeyPressed(KEY_LEFT) || KeyPressed(KEY_A))
+			thrustVec.x -= 1.0f;
+
+		if (KeyPressed(KEY_RIGHT) || KeyPressed(KEY_D))
+			thrustVec.x += 1.0f;
+
+		if (KeyPressed(KEY_UP) || KeyPressed(KEY_W))
+			thrustVec.y -= 1.0f;
+
+		if (KeyPressed(KEY_DOWN) || KeyPressed(KEY_S))
+			thrustVec.y += 1.0f;
+
+		// Acceleration
+		if (any(thrustVec != 0.0f))
+		{
+			thrustVec = normalize(thrustVec);
+			gs.Velocity += thrustVec * c_playerAccel * /*$(Variable:iTimeDelta)*/;
+		}
 	}
 
 	// drag
