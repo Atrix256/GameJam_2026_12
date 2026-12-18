@@ -174,7 +174,7 @@ float3 DrawEnemies(float2 pxTile, float3 texel)
 	return texel;
 }
 
-/*$(_compute:main)*/(uint3 DTid : SV_DispatchThreadID)
+/*$(_compute:mainRender)*/(uint3 DTid : SV_DispatchThreadID)
 {
 	// Get the game state
 	Struct_GameState gs = gameState[0];

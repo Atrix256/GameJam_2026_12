@@ -1,8 +1,6 @@
 LozInSpace.dir/
-LozInSpace.exe
 LozInSpace.exp
 LozInSpace.lib
-LozInSpace.pdb
 *.vcxproj.user
 Debug/
 MinSizeRel/

@@ -78,7 +78,7 @@ void OnPlayerHit(inout Struct_GameState gs)
 void Initialize(inout Struct_GameState gs)
 {
 	gs.TileXY = uint2(7, 0);
-	gs.HasLaser = false;
+	gs.HasLaser = 0;
 	gs.PosXY = c_RoomTilesF / 2.0f;
 	gs.Velocity = float2(0.0f, 0.0f);
 	gs.Rotation = 0.0f;
@@ -94,8 +94,8 @@ void Initialize(inout Struct_GameState gs)
 int4 TileAABB(in float2 p, in float radius)
 {
 	return int4(
-		floor(p - radius.xx),
-		ceil(p + radius.xx)
+		(int2)floor(p - radius.xx),
+		(int2)ceil(p + radius.xx)
 	);
 }
 
@@ -440,7 +440,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 						float2 tileCenter = float2(ix, iy) + 0.5f;
 						float2 playerToTile = tileCenter - gs.PosXY;
 						if (dot(playerToTile, playerToTile) < c_collectGunDist*c_collectGunDist)
-							gs.HasLaser = true;
+							gs.HasLaser = 1;
 						break;
 					}
 				}
@@ -906,7 +906,7 @@ void SimulateEnemy(inout Struct_Enemy enemy, in Struct_GameState gs)
 	}
 }
 
-/*$(_compute:main)*/(uint3 DTid : SV_DispatchThreadID)
+/*$(_compute:mainSim)*/(uint3 DTid : SV_DispatchThreadID)
 {
 	// Initialize state
 	Struct_GameState gs = gameState[0];
@@ -959,7 +959,7 @@ void SimulateEnemy(inout Struct_Enemy enemy, in Struct_GameState gs)
 	// Handle the player shooting.
 	// If they hold down the mouse button, there's a delay.
 	// Else it shoots as fast as they can click
-	if (/*$(Variable:MouseState)*/.z && gs.HasLaser != 0)
+	if (/*$(Variable:MouseState)*/.z != 0 && gs.HasLaser != 0)
 	{
 		if (gs.ShotTimer >= c_playerShootDelay)
 		{

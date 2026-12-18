@@ -242,6 +242,7 @@
         {
             "name": "Simulate",
             "fileName": "simulate.hlsl",
+            "entryPoint": "mainSim",
             "resources": [
                 {
                     "name": "gameState",
@@ -286,6 +287,7 @@
         {
             "name": "Render",
             "fileName": "render.hlsl",
+            "entryPoint": "mainRender",
             "resources": [
                 {
                     "name": "color",
@@ -594,7 +596,6 @@
                     50.0
                 ],
                 "transient": false,
-                "visibility": "Imported",
                 "format": {
                     "type": "Uint"
                 },

@@ -99,16 +99,16 @@ static const float c_phi = 1.6180339887f; // golden ratio
 static const float c_raySkin = 0.01f;
 
 // keys
-static const float KEY_SPACE = 32;
-static const float KEY_LEFT  = 37;
-static const float KEY_UP    = 38;
-static const float KEY_RIGHT = 39;
-static const float KEY_DOWN  = 40;
+static const uint KEY_SPACE = 32;
+static const uint KEY_LEFT  = 37;
+static const uint KEY_UP    = 38;
+static const uint KEY_RIGHT = 39;
+static const uint KEY_DOWN  = 40;
 
-static const float KEY_A     = 65;
-static const float KEY_D     = 68;
-static const float KEY_S     = 83;
-static const float KEY_W     = 87;
+static const uint KEY_A     = 65;
+static const uint KEY_D     = 68;
+static const uint KEY_S     = 83;
+static const uint KEY_W     = 87;
 
 // Gameplay Settings
 static const float c_playerAccel           = _Simulate_0CB.PlayerAccel;
@@ -239,7 +239,7 @@ void GetMapTileInfo(in uint mapValue, in uint hasLaser, out MapTileInfo tileInfo
 		// Collectible laser gun
 		case 9:
 		{
-			if (!hasLaser)
+			if (hasLaser == 0)
 			{
 				tileInfo.imageID = 27;
 				tileInfo.intersectionType = TileIntersectionType::collect_gun;
@@ -335,7 +335,7 @@ void OnPlayerHit(inout Struct_GameState gs)
 void Initialize(inout Struct_GameState gs)
 {
 	gs.TileXY = uint2(7, 0);
-	gs.HasLaser = false;
+	gs.HasLaser = 0;
 	gs.PosXY = c_RoomTilesF / 2.0f;
 	gs.Velocity = float2(0.0f, 0.0f);
 	gs.Rotation = 0.0f;
@@ -351,8 +351,8 @@ void Initialize(inout Struct_GameState gs)
 int4 TileAABB(in float2 p, in float radius)
 {
 	return int4(
-		floor(p - radius.xx),
-		ceil(p + radius.xx)
+		(int2)floor(p - radius.xx),
+		(int2)ceil(p + radius.xx)
 	);
 }
 
@@ -697,7 +697,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 						float2 tileCenter = float2(ix, iy) + 0.5f;
 						float2 playerToTile = tileCenter - gs.PosXY;
 						if (dot(playerToTile, playerToTile) < c_collectGunDist*c_collectGunDist)
-							gs.HasLaser = true;
+							gs.HasLaser = 1;
 						break;
 					}
 				}
@@ -1165,7 +1165,7 @@ void SimulateEnemy(inout Struct_Enemy enemy, in Struct_GameState gs)
 
 [numthreads(8, 8, 1)]
 #line 1083
-void main(uint3 DTid : SV_DispatchThreadID)
+void mainSim(uint3 DTid : SV_DispatchThreadID)
 {
 	// Initialize state
 	Struct_GameState gs = gameState[0];
@@ -1218,7 +1218,7 @@ void main(uint3 DTid : SV_DispatchThreadID)
 	// Handle the player shooting.
 	// If they hold down the mouse button, there's a delay.
 	// Else it shoots as fast as they can click
-	if (_Simulate_0CB.MouseState.z && gs.HasLaser != 0)
+	if (_Simulate_0CB.MouseState.z != 0 && gs.HasLaser != 0)
 	{
 		if (gs.ShotTimer >= c_playerShootDelay)
 		{

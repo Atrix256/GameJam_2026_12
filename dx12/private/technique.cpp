@@ -98,7 +98,7 @@ namespace LozInSpace
 
             ShaderCompilationInfo shaderCompilationInfo;
             shaderCompilationInfo.fileName = std::filesystem::path(Context::s_techniqueLocation) / "shaders" / "simulate.hlsl";
-            shaderCompilationInfo.entryPoint = "main";
+            shaderCompilationInfo.entryPoint = "mainSim";
             shaderCompilationInfo.shaderModel = "cs_6_1";
             shaderCompilationInfo.debugName = (c_debugNames ? "Simulate" : "");
             if (c_debugShaders) shaderCompilationInfo.flags |= ShaderCompilationFlags::Debug;
@@ -223,7 +223,7 @@ namespace LozInSpace
 
             ShaderCompilationInfo shaderCompilationInfo;
             shaderCompilationInfo.fileName = std::filesystem::path(Context::s_techniqueLocation) / "shaders" / "render.hlsl";
-            shaderCompilationInfo.entryPoint = "main";
+            shaderCompilationInfo.entryPoint = "mainRender";
             shaderCompilationInfo.shaderModel = "cs_6_1";
             shaderCompilationInfo.debugName = (c_debugNames ? "Render" : "");
             if (c_debugShaders) shaderCompilationInfo.flags |= ShaderCompilationFlags::Debug;

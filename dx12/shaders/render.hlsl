@@ -96,16 +96,16 @@ static const float c_phi = 1.6180339887f; // golden ratio
 static const float c_raySkin = 0.01f;
 
 // keys
-static const float KEY_SPACE = 32;
-static const float KEY_LEFT  = 37;
-static const float KEY_UP    = 38;
-static const float KEY_RIGHT = 39;
-static const float KEY_DOWN  = 40;
+static const uint KEY_SPACE = 32;
+static const uint KEY_LEFT  = 37;
+static const uint KEY_UP    = 38;
+static const uint KEY_RIGHT = 39;
+static const uint KEY_DOWN  = 40;
 
-static const float KEY_A     = 65;
-static const float KEY_D     = 68;
-static const float KEY_S     = 83;
-static const float KEY_W     = 87;
+static const uint KEY_A     = 65;
+static const uint KEY_D     = 68;
+static const uint KEY_S     = 83;
+static const uint KEY_W     = 87;
 
 // Gameplay Settings
 static const float c_playerAccel           = _Render_0CB.PlayerAccel;
@@ -236,7 +236,7 @@ void GetMapTileInfo(in uint mapValue, in uint hasLaser, out MapTileInfo tileInfo
 		// Collectible laser gun
 		case 9:
 		{
-			if (!hasLaser)
+			if (hasLaser == 0)
 			{
 				tileInfo.imageID = 27;
 				tileInfo.intersectionType = TileIntersectionType::collect_gun;
@@ -432,7 +432,7 @@ float3 DrawEnemies(float2 pxTile, float3 texel)
 
 [numthreads(8, 8, 1)]
 #line 351
-void main(uint3 DTid : SV_DispatchThreadID)
+void mainRender(uint3 DTid : SV_DispatchThreadID)
 {
 	// Get the game state
 	Struct_GameState gs = gameState[0];
