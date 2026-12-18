@@ -1,0 +1,15 @@
+LozInSpace.dir/
+LozInSpace.exe
+LozInSpace.exp
+LozInSpace.lib
+LozInSpace.pdb
+*.vcxproj.user
+Debug/
+MinSizeRel/
+Release/
+RelWithDebInfo/
+.vs/
+*.vcxproj
+*.vcxproj.filters
+*.sln
+imgui.ini

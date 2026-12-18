@@ -1,5 +1,5 @@
 * make more map, and put down more enemies
-* make a goal? like go to the 1st dungeon or something.
+* make a goal? like go to the 1st dungeon and get a key, it makes a modal dialog that you won, perhaps?
 * block off the unfinished map in the final version
 * write instructions - could have a modal dialog to explain.
 * code gen and test for dx12 and webgpu

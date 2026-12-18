@@ -62,11 +62,13 @@
         },
         {
             "name": "iTimeDelta",
-            "type": "Float"
+            "type": "Float",
+            "visibility": "Host"
         },
         {
             "name": "MouseState",
-            "type": "Float4"
+            "type": "Float4",
+            "visibility": "Host"
         },
         {
             "name": "PlayerAccel",
@@ -592,6 +594,7 @@
                     50.0
                 ],
                 "transient": false,
+                "visibility": "Imported",
                 "format": {
                     "type": "Uint"
                 },
@@ -653,6 +656,11 @@
             "setBefore": false
         }
     ],
+    "buildSettings": {
+        "outDX12": "../dx12/",
+        "outUE_5_3": "../UE_5_3/",
+        "outWebGPU": "../WebGPU/"
+    },
     "PrimaryOutput": {
         "name": "Color"
     }
