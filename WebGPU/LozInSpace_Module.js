@@ -40,21 +40,18 @@ waitingOnPromises = false;
 static ShaderCode_Render_Render_0 = `
 struct Struct_GameState_std430_0
 {
-    @align(16) TileXY_0 : vec2<u32>,
+    @align(8) TileXY_0 : vec2<u32>,
     @align(8) HasLaser_0 : u32,
     @align(4) RNGSeed_0 : u32,
-    @align(16) PosXY_0 : vec2<f32>,
+    @align(8) PosXY_0 : vec2<f32>,
     @align(8) Velocity_0 : vec2<f32>,
-    @align(16) Rotation_0 : f32,
+    @align(8) Rotation_0 : f32,
     @align(4) Time_0 : f32,
     @align(8) ShotTimer_0 : f32,
     @align(4) HP_0 : u32,
-    @align(16) InvulnTimer_0 : f32,
-    @align(4) _padding0_0 : f32,
-    @align(8) _padding1_0 : f32,
-    @align(4) _padding2_0 : f32,
-    @align(16) Pad1_0 : vec3<f32>,
-    @align(4) _padding3_0 : f32,
+    @align(8) InvulnTimer_0 : f32,
+    @align(4) ShowingDialog_0 : u32,
+    @align(8) Pad1_0 : vec2<f32>,
 };
 
 @binding(1) @group(0) var<storage, read> gameState : array<Struct_GameState_std430_0>;
@@ -85,26 +82,26 @@ struct Struct_Render_0CB_std140_0
     @align(8) UFOShotLifetime_0 : f32,
     @align(4) UFOShotSpeed_0 : f32,
     @align(16) UFOSpeed_0 : f32,
-    @align(4) _padding0_1 : f32,
-    @align(8) _padding1_1 : f32,
-    @align(4) _padding2_1 : f32,
+    @align(4) _padding0_0 : f32,
+    @align(8) _padding1_0 : f32,
+    @align(4) _padding2_0 : f32,
 };
 
-@binding(10) @group(0) var<uniform> _Render_0CB : Struct_Render_0CB_std140_0;
-@binding(9) @group(0) var _loadedTexture_4 : texture_2d<f32>;
+@binding(12) @group(0) var<uniform> _Render_0CB : Struct_Render_0CB_std140_0;
+@binding(11) @group(0) var _loadedTexture_6 : texture_2d<f32>;
 
 @binding(5) @group(0) var _loadedTexture_0 : texture_2d<f32>;
 
-@binding(12) @group(0) var linearWrapSampler : sampler;
+@binding(14) @group(0) var linearWrapSampler : sampler;
 
 @binding(6) @group(0) var _loadedTexture_1 : texture_2d_array<f32>;
 
-@binding(11) @group(0) var linearClampSampler : sampler;
+@binding(13) @group(0) var linearClampSampler : sampler;
 
 struct Struct_Enemy_std430_0
 {
     @align(16) Type_0 : u32,
-    @align(4) _padding0_2 : f32,
+    @align(4) _padding0_1 : f32,
     @align(8) Pos_0 : vec2<f32>,
     @align(16) State_0 : u32,
     @align(4) StateTimer_0 : f32,
@@ -112,15 +109,15 @@ struct Struct_Enemy_std430_0
     @align(4) Rotation_1 : f32,
     @align(16) HP_1 : u32,
     @align(4) MaxHP_0 : u32,
-    @align(8) _padding1_2 : f32,
-    @align(4) _padding2_2 : f32,
+    @align(8) _padding1_1 : f32,
+    @align(4) _padding2_1 : f32,
     @align(16) Pad1_1 : vec3<f32>,
-    @align(4) _padding3_1 : f32,
+    @align(4) _padding3_0 : f32,
 };
 
 @binding(3) @group(0) var<storage, read> Enemies : array<Struct_Enemy_std430_0>;
 
-@binding(8) @group(0) var _loadedTexture_3 : texture_2d<f32>;
+@binding(10) @group(0) var _loadedTexture_5 : texture_2d<f32>;
 
 @binding(7) @group(0) var _loadedTexture_2 : texture_2d<f32>;
 
@@ -134,6 +131,10 @@ struct Struct_Bullet_std430_0
 };
 
 @binding(2) @group(0) var<storage, read> Bullets : array<Struct_Bullet_std430_0>;
+
+@binding(8) @group(0) var _loadedTexture_3 : texture_2d<f32>;
+
+@binding(9) @group(0) var _loadedTexture_4 : texture_2d<f32>;
 
 @binding(0) @group(0) var color : texture_storage_2d</*(color_format)*/, write>;
 
@@ -249,6 +250,58 @@ fn GetMapTileInfo_0( mapValue_0 : u32,  hasLaser_0 : u32,  tileInfo_0 : ptr<func
             (*tileInfo_0).tint_0 = vec4<f32>(0.0f, 0.0f, 0.0f, 0.0f);
             break;
         }
+    case u32(11), :
+        {
+            (*tileInfo_0).imageID_0 = u32(5);
+            (*tileInfo_0).intersectionType_0 = u32(5);
+            break;
+        }
+    case u32(12), :
+        {
+            (*tileInfo_0).imageID_0 = u32(18);
+            (*tileInfo_0).intersectionType_0 = u32(1);
+            (*tileInfo_0).rotation_0 = DegreesToRadians_0(270.0f);
+            break;
+        }
+    case u32(13), :
+        {
+            (*tileInfo_0).imageID_0 = u32(18);
+            (*tileInfo_0).intersectionType_0 = u32(2);
+            (*tileInfo_0).rotation_0 = DegreesToRadians_0(180.0f);
+            break;
+        }
+    case u32(14), :
+        {
+            (*tileInfo_0).imageID_0 = u32(18);
+            (*tileInfo_0).intersectionType_0 = u32(3);
+            (*tileInfo_0).rotation_0 = DegreesToRadians_0(90.0f);
+            break;
+        }
+    case u32(15), :
+        {
+            (*tileInfo_0).imageID_0 = u32(18);
+            (*tileInfo_0).intersectionType_0 = u32(4);
+            (*tileInfo_0).rotation_0 = DegreesToRadians_0(0.0f);
+            break;
+        }
+    case u32(16), :
+        {
+            (*tileInfo_0).imageID_0 = u32(13);
+            (*tileInfo_0).intersectionType_0 = u32(6);
+            break;
+        }
+    case u32(17), :
+        {
+            (*tileInfo_0).imageID_0 = u32(29);
+            (*tileInfo_0).intersectionType_0 = u32(5);
+            break;
+        }
+    case u32(18), :
+        {
+            (*tileInfo_0).imageID_0 = u32(30);
+            (*tileInfo_0).intersectionType_0 = u32(9);
+            break;
+        }
     case default, :
         {
             (*tileInfo_0).imageID_0 = u32(26);
@@ -272,21 +325,18 @@ fn RotateUV_0( uv_1 : vec2<f32>,  theta_0 : f32) -> vec2<f32>
 
 struct Struct_GameState_0
 {
-    @align(16) TileXY_0 : vec2<u32>,
+    @align(8) TileXY_0 : vec2<u32>,
     @align(8) HasLaser_0 : u32,
     @align(4) RNGSeed_0 : u32,
-    @align(16) PosXY_0 : vec2<f32>,
+    @align(8) PosXY_0 : vec2<f32>,
     @align(8) Velocity_0 : vec2<f32>,
-    @align(16) Rotation_0 : f32,
+    @align(8) Rotation_0 : f32,
     @align(4) Time_0 : f32,
     @align(8) ShotTimer_0 : f32,
     @align(4) HP_0 : u32,
-    @align(16) InvulnTimer_0 : f32,
-    @align(4) _padding0_0 : f32,
-    @align(8) _padding1_0 : f32,
-    @align(4) _padding2_0 : f32,
-    @align(16) Pad1_0 : vec3<f32>,
-    @align(4) _padding3_0 : f32,
+    @align(8) InvulnTimer_0 : f32,
+    @align(4) ShowingDialog_0 : u32,
+    @align(8) Pad1_0 : vec2<f32>,
 };
 
 fn DrawRoomTile_0( mapValue_1 : u32,  uv_2 : vec2<f32>,  lastColor_0 : vec3<f32>,  gs_0 : Struct_GameState_0) -> vec3<f32>
@@ -330,7 +380,7 @@ fn DrawEnemies_0( pxTile_0 : vec2<f32>,  texel_1 : vec3<f32>) -> vec3<f32>
                 if(all(uv_4 == (saturate(uv_4))))
                 {
                     var hpPercent_0 : f32 = f32(Enemies[i_0].HP_1) / f32(Enemies[i_0].MaxHP_0);
-                    var enemyColor_0 : vec4<f32> = (textureSampleGrad((_loadedTexture_3), (linearClampSampler), (uv_4), (uvx_0 - uv_4), (uvy_0 - uv_4)));
+                    var enemyColor_0 : vec4<f32> = (textureSampleGrad((_loadedTexture_5), (linearClampSampler), (uv_4), (uvx_0 - uv_4), (uvy_0 - uv_4)));
                     _S10 = mix(_S9, enemyColor_0.xyz * vec3<f32>(1.0f, hpPercent_0, hpPercent_0), vec3<f32>(enemyColor_0.w));
                 }
                 else
@@ -487,39 +537,105 @@ fn DrawHealthbar_0( px_1 : vec2<u32>,  gs_2 : Struct_GameState_0,  texel_5 : vec
     return _S27;
 }
 
+fn DrawDialog_0( px_2 : vec2<u32>,  gs_3 : Struct_GameState_0,  texel_6 : vec3<f32>) -> vec3<f32>
+{
+    if((gs_3.ShowingDialog_0) == u32(0))
+    {
+        return texel_6;
+    }
+    var _S28 : vec3<f32> = mix(texel_6, vec3<f32>(0.0f, 0.0f, 0.0f), vec3<f32>(0.75f));
+    var imageSize_0 : vec2<u32> = vec2<u32>(u32(100), u32(100));
+    var _S29 : bool = (gs_3.ShowingDialog_0) == u32(1);
+    if(_S29)
+    {
+        var _S30 : u32 = imageSize_0[i32(0)];
+        var _S31 : u32 = imageSize_0[i32(1)];
+        {var dim = textureDimensions((_loadedTexture_3));((_S30)) = dim.x;((_S31)) = dim.y;};
+        imageSize_0[i32(0)] = _S30;
+        imageSize_0[i32(1)] = _S31;
+    }
+    else
+    {
+        if((gs_3.ShowingDialog_0) == u32(2))
+        {
+            var _S32 : u32 = imageSize_0[i32(0)];
+            var _S33 : u32 = imageSize_0[i32(1)];
+            {var dim = textureDimensions((_loadedTexture_4));((_S32)) = dim.x;((_S33)) = dim.y;};
+            imageSize_0[i32(0)] = _S32;
+            imageSize_0[i32(1)] = _S33;
+        }
+    }
+    var dialogPos_0 : vec2<i32> = (vec2<i32>(_Render_0CB.RenderSize_0) - vec2<i32>(imageSize_0)) / vec2<i32>(i32(2));
+    var relpx_2 : vec2<i32> = vec2<i32>(px_2) - dialogPos_0;
+    var _S34 : bool;
+    if(any(relpx_2 < vec2<i32>(i32(0))))
+    {
+        _S34 = true;
+    }
+    else
+    {
+        _S34 = any(vec2<u32>(relpx_2) >= imageSize_0);
+    }
+    if(_S34)
+    {
+        return _S28;
+    }
+    var uv_8 : vec2<f32> = vec2<f32>(relpx_2) / vec2<f32>(imageSize_0);
+    var uvx_3 : vec2<f32> = uv_8 + vec2<f32>(1.0f, 0.0f) / vec2<f32>(_Render_0CB.RenderSize_0);
+    var uvy_3 : vec2<f32> = uv_8 + vec2<f32>(0.0f, 1.0f) / vec2<f32>(_Render_0CB.RenderSize_0);
+    const _S35 : vec4<f32> = vec4<f32>(0.0f, 0.0f, 0.0f, 1.0f);
+    var texPxColor_0 : vec4<f32>;
+    if(_S29)
+    {
+        texPxColor_0 = (textureSampleGrad((_loadedTexture_3), (linearClampSampler), (uv_8), (uvx_3 - uv_8), (uvy_3 - uv_8)));
+    }
+    else
+    {
+        if((gs_3.ShowingDialog_0) == u32(2))
+        {
+            texPxColor_0 = (textureSampleGrad((_loadedTexture_4), (linearClampSampler), (uv_8), (uvx_3 - uv_8), (uvy_3 - uv_8)));
+        }
+        else
+        {
+            texPxColor_0 = _S35;
+        }
+    }
+    return mix(_S28, texPxColor_0.xyz, vec3<f32>(texPxColor_0.w));
+}
+
 fn LinearToSRGB_0( linearCol_0 : vec3<f32>) -> vec3<f32>
 {
     var sRGBLo_0 : vec3<f32> = linearCol_0 * vec3<f32>(12.92000007629394531f);
     var sRGBHi_0 : vec3<f32> = pow(abs(linearCol_0), vec3<f32>(0.4166666567325592f, 0.4166666567325592f, 0.4166666567325592f)) * vec3<f32>(1.0549999475479126f) - vec3<f32>(0.05499999970197678f);
     var sRGB_0 : vec3<f32>;
-    var _S28 : f32;
+    var _S36 : f32;
     if((linearCol_0.x) <= 0.00313080009073019f)
     {
-        _S28 = sRGBLo_0.x;
+        _S36 = sRGBLo_0.x;
     }
     else
     {
-        _S28 = sRGBHi_0.x;
+        _S36 = sRGBHi_0.x;
     }
-    sRGB_0[i32(0)] = _S28;
+    sRGB_0[i32(0)] = _S36;
     if((linearCol_0.y) <= 0.00313080009073019f)
     {
-        _S28 = sRGBLo_0.y;
+        _S36 = sRGBLo_0.y;
     }
     else
     {
-        _S28 = sRGBHi_0.y;
+        _S36 = sRGBHi_0.y;
     }
-    sRGB_0[i32(1)] = _S28;
+    sRGB_0[i32(1)] = _S36;
     if((linearCol_0.z) <= 0.00313080009073019f)
     {
-        _S28 = sRGBLo_0.z;
+        _S36 = sRGBLo_0.z;
     }
     else
     {
-        _S28 = sRGBHi_0.z;
+        _S36 = sRGBHi_0.z;
     }
-    sRGB_0[i32(2)] = _S28;
+    sRGB_0[i32(2)] = _S36;
     return sRGB_0;
 }
 
@@ -527,25 +643,27 @@ fn LinearToSRGB_0( linearCol_0 : vec3<f32>) -> vec3<f32>
 @workgroup_size(8, 8, 1)
 fn mainRender(@builtin(global_invocation_id) DTid_0 : vec3<u32>)
 {
-    var _S29 : Struct_GameState_0 = Struct_GameState_0( gameState[i32(0)].TileXY_0, gameState[i32(0)].HasLaser_0, gameState[i32(0)].RNGSeed_0, gameState[i32(0)].PosXY_0, gameState[i32(0)].Velocity_0, gameState[i32(0)].Rotation_0, gameState[i32(0)].Time_0, gameState[i32(0)].ShotTimer_0, gameState[i32(0)].HP_0, gameState[i32(0)].InvulnTimer_0, gameState[i32(0)]._padding0_0, gameState[i32(0)]._padding1_0, gameState[i32(0)]._padding2_0, gameState[i32(0)].Pad1_0, gameState[i32(0)]._padding3_0 );
-    var px_2 : vec2<u32> = DTid_0.xy;
-    var _S30 : vec2<f32> = vec2<f32>(px_2);
-    var screenUV_0 : vec2<f32> = _S30 / vec2<f32>(_Render_0CB.RenderSize_0);
-    var tilexyF_0 : vec2<f32> = _S30 * vec2<f32>(vec2<u32>(u32(16), u32(11))) / vec2<f32>(_Render_0CB.RenderSize_0);
+    var _S37 : Struct_GameState_0 = Struct_GameState_0( gameState[i32(0)].TileXY_0, gameState[i32(0)].HasLaser_0, gameState[i32(0)].RNGSeed_0, gameState[i32(0)].PosXY_0, gameState[i32(0)].Velocity_0, gameState[i32(0)].Rotation_0, gameState[i32(0)].Time_0, gameState[i32(0)].ShotTimer_0, gameState[i32(0)].HP_0, gameState[i32(0)].InvulnTimer_0, gameState[i32(0)].ShowingDialog_0, gameState[i32(0)].Pad1_0 );
+    var px_3 : vec2<u32> = DTid_0.xy;
+    var _S38 : vec2<f32> = vec2<f32>(px_3);
+    var screenUV_0 : vec2<f32> = _S38 / vec2<f32>(_Render_0CB.RenderSize_0);
+    var tilexyF_0 : vec2<f32> = _S38 * vec2<f32>(vec2<u32>(u32(16), u32(11))) / vec2<f32>(_Render_0CB.RenderSize_0);
     var tileuv_0 : vec2<f32> = fract(tilexyF_0);
     var tilexy_0 : vec2<f32> = floor(tilexyF_0);
-    var _S31 : vec2<u32> = gameState[i32(0)].TileXY_0;
+    var _S39 : vec2<u32> = gameState[i32(0)].TileXY_0;
     var tileCoord_0 : vec2<u32> = gameState[i32(0)].TileXY_0;
-    tileCoord_0[i32(1)] = u32(16) - _S31.y - u32(1);
-    var _S32 : vec3<i32> = vec3<i32>(vec3<u32>(tileCoord_0 * vec2<u32>(u32(16), u32(11)) + vec2<u32>(tilexy_0), u32(0)));
-    var _S33 : vec3<f32> = DrawMinimap_0(px_2, _S31, DrawBullets_0(tilexyF_0, DrawPlayer_0(tilexyF_0, _S29, DrawEnemies_0(tilexyF_0, DrawRoomTile_0(u32(((textureLoad((_loadedTexture_4), ((_S32)).xy, ((_S32)).z)) * vec4<f32>(255.0f)).x), tileuv_0, DrawBackground_0(screenUV_0, gameState[i32(0)].Time_0), _S29)))));
-    var _S34 : vec3<f32> = DrawHealthbar_0(px_2, _S29, _S33);
-    var texel_6 : vec3<f32> = _S34;
-    var _S35 : vec3<f32> = mix(_S34.xyz, vec3<f32>(1.0f, 0.0f, 0.0f), vec3<f32>((pow(saturate(length(screenUV_0 * vec2<f32>(2.0f) - vec2<f32>(1.0f))), 2.0f) * 0.5f * (1.0f - pow(saturate(f32(gameState[i32(0)].HP_0) / f32(_Render_0CB.PlayerMaxHP_0)), 0.25f)))));
-    texel_6.x = _S35.x;
-    texel_6.y = _S35.y;
-    texel_6.z = _S35.z;
-    textureStore((color), (px_2), (vec4<f32>(LinearToSRGB_0(texel_6), 1.0f)));
+    tileCoord_0[i32(1)] = u32(16) - _S39.y - u32(1);
+    var _S40 : vec3<i32> = vec3<i32>(vec3<u32>(tileCoord_0 * vec2<u32>(u32(16), u32(11)) + vec2<u32>(tilexy_0), u32(0)));
+    var _S41 : vec3<f32> = DrawMinimap_0(px_3, _S39, DrawBullets_0(tilexyF_0, DrawPlayer_0(tilexyF_0, _S37, DrawEnemies_0(tilexyF_0, DrawRoomTile_0(u32(((textureLoad((_loadedTexture_6), ((_S40)).xy, ((_S40)).z)) * vec4<f32>(255.0f)).x), tileuv_0, DrawBackground_0(screenUV_0, gameState[i32(0)].Time_0), _S37)))));
+    var _S42 : vec3<f32> = DrawHealthbar_0(px_3, _S37, _S41);
+    var texel_7 : vec3<f32> = _S42;
+    var _S43 : vec3<f32> = mix(_S42.xyz, vec3<f32>(1.0f, 0.0f, 0.0f), vec3<f32>((pow(saturate(length(screenUV_0 * vec2<f32>(2.0f) - vec2<f32>(1.0f))), 2.0f) * 0.5f * (1.0f - pow(saturate(f32(gameState[i32(0)].HP_0) / f32(_Render_0CB.PlayerMaxHP_0)), 0.25f)))));
+    texel_7.x = _S43.x;
+    texel_7.y = _S43.y;
+    texel_7.z = _S43.z;
+    var _S44 : vec3<f32> = DrawDialog_0(px_3, _S37, texel_7);
+    texel_7 = _S44;
+    textureStore((color), (px_3), (vec4<f32>(LinearToSRGB_0(_S44), 1.0f)));
     return;
 }
 
@@ -555,21 +673,18 @@ fn mainRender(@builtin(global_invocation_id) DTid_0 : vec3<u32>)
 static ShaderCode_Simulate_Simulate_0 = `
 struct Struct_GameState_std430_0
 {
-    @align(16) TileXY_0 : vec2<u32>,
+    @align(8) TileXY_0 : vec2<u32>,
     @align(8) HasLaser_0 : u32,
     @align(4) RNGSeed_0 : u32,
-    @align(16) PosXY_0 : vec2<f32>,
+    @align(8) PosXY_0 : vec2<f32>,
     @align(8) Velocity_0 : vec2<f32>,
-    @align(16) Rotation_0 : f32,
+    @align(8) Rotation_0 : f32,
     @align(4) Time_0 : f32,
     @align(8) ShotTimer_0 : f32,
     @align(4) HP_0 : u32,
-    @align(16) InvulnTimer_0 : f32,
-    @align(4) _padding0_0 : f32,
-    @align(8) _padding1_0 : f32,
-    @align(4) _padding2_0 : f32,
-    @align(16) Pad1_0 : vec3<f32>,
-    @align(4) _padding3_0 : f32,
+    @align(8) InvulnTimer_0 : f32,
+    @align(4) ShowingDialog_0 : u32,
+    @align(8) Pad1_0 : vec2<f32>,
 };
 
 @binding(0) @group(0) var<storage, read_write> gameState : array<Struct_GameState_std430_0>;
@@ -596,7 +711,7 @@ struct Struct_Simulate_0CB_std140_0
     @align(16) PlayerShootDelay_0 : f32,
     @align(4) PlayerShotLifetime_0 : f32,
     @align(8) PlayerShotSpeed_0 : f32,
-    @align(4) _padding0_1 : f32,
+    @align(4) _padding0_0 : f32,
     @align(16) RenderSize_0 : vec2<u32>,
     @align(8) UFORotationSpeed_0 : f32,
     @align(4) UFOShootRate_0 : f32,
@@ -625,7 +740,7 @@ struct Struct_Bullet_std430_0
 struct Struct_Enemy_std430_0
 {
     @align(16) Type_0 : u32,
-    @align(4) _padding0_2 : f32,
+    @align(4) _padding0_1 : f32,
     @align(8) Pos_1 : vec2<f32>,
     @align(16) State_1 : u32,
     @align(4) StateTimer_0 : f32,
@@ -633,15 +748,15 @@ struct Struct_Enemy_std430_0
     @align(4) Rotation_1 : f32,
     @align(16) HP_1 : u32,
     @align(4) MaxHP_0 : u32,
-    @align(8) _padding1_1 : f32,
-    @align(4) _padding2_1 : f32,
+    @align(8) _padding1_0 : f32,
+    @align(4) _padding2_0 : f32,
     @align(16) Pad1_2 : vec3<f32>,
-    @align(4) _padding3_1 : f32,
+    @align(4) _padding3_0 : f32,
 };
 
 @binding(3) @group(0) var<storage, read_write> Enemies : array<Struct_Enemy_std430_0>;
 
-@binding(4) @group(0) var _loadedTexture_4 : texture_2d<f32>;
+@binding(4) @group(0) var _loadedTexture_6 : texture_2d<f32>;
 
 @binding(1) @group(0) var<storage, read> Keys : array<u32>;
 
@@ -788,6 +903,58 @@ fn GetMapTileInfo_0( mapValue_0 : u32,  hasLaser_0 : u32,  tileInfo_0 : ptr<func
             (*tileInfo_0).tint_0 = vec4<f32>(0.0f, 0.0f, 0.0f, 0.0f);
             break;
         }
+    case u32(11), :
+        {
+            (*tileInfo_0).imageID_0 = u32(5);
+            (*tileInfo_0).intersectionType_0 = u32(5);
+            break;
+        }
+    case u32(12), :
+        {
+            (*tileInfo_0).imageID_0 = u32(18);
+            (*tileInfo_0).intersectionType_0 = u32(1);
+            (*tileInfo_0).rotation_0 = DegreesToRadians_0(270.0f);
+            break;
+        }
+    case u32(13), :
+        {
+            (*tileInfo_0).imageID_0 = u32(18);
+            (*tileInfo_0).intersectionType_0 = u32(2);
+            (*tileInfo_0).rotation_0 = DegreesToRadians_0(180.0f);
+            break;
+        }
+    case u32(14), :
+        {
+            (*tileInfo_0).imageID_0 = u32(18);
+            (*tileInfo_0).intersectionType_0 = u32(3);
+            (*tileInfo_0).rotation_0 = DegreesToRadians_0(90.0f);
+            break;
+        }
+    case u32(15), :
+        {
+            (*tileInfo_0).imageID_0 = u32(18);
+            (*tileInfo_0).intersectionType_0 = u32(4);
+            (*tileInfo_0).rotation_0 = DegreesToRadians_0(0.0f);
+            break;
+        }
+    case u32(16), :
+        {
+            (*tileInfo_0).imageID_0 = u32(13);
+            (*tileInfo_0).intersectionType_0 = u32(6);
+            break;
+        }
+    case u32(17), :
+        {
+            (*tileInfo_0).imageID_0 = u32(29);
+            (*tileInfo_0).intersectionType_0 = u32(5);
+            break;
+        }
+    case u32(18), :
+        {
+            (*tileInfo_0).imageID_0 = u32(30);
+            (*tileInfo_0).intersectionType_0 = u32(9);
+            break;
+        }
     case default, :
         {
             (*tileInfo_0).imageID_0 = u32(26);
@@ -800,21 +967,18 @@ fn GetMapTileInfo_0( mapValue_0 : u32,  hasLaser_0 : u32,  tileInfo_0 : ptr<func
 
 struct Struct_GameState_0
 {
-    @align(16) TileXY_0 : vec2<u32>,
+    @align(8) TileXY_0 : vec2<u32>,
     @align(8) HasLaser_0 : u32,
     @align(4) RNGSeed_0 : u32,
-    @align(16) PosXY_0 : vec2<f32>,
+    @align(8) PosXY_0 : vec2<f32>,
     @align(8) Velocity_0 : vec2<f32>,
-    @align(16) Rotation_0 : f32,
+    @align(8) Rotation_0 : f32,
     @align(4) Time_0 : f32,
     @align(8) ShotTimer_0 : f32,
     @align(4) HP_0 : u32,
-    @align(16) InvulnTimer_0 : f32,
-    @align(4) _padding0_0 : f32,
-    @align(8) _padding1_0 : f32,
-    @align(4) _padding2_0 : f32,
-    @align(16) Pad1_0 : vec3<f32>,
-    @align(4) _padding3_0 : f32,
+    @align(8) InvulnTimer_0 : f32,
+    @align(4) ShowingDialog_0 : u32,
+    @align(8) Pad1_0 : vec2<f32>,
 };
 
 fn SpawnEnemies_0( gs_0 : ptr<function, Struct_GameState_0>)
@@ -861,7 +1025,7 @@ fn SpawnEnemies_0( gs_0 : ptr<function, Struct_GameState_0>)
             }
             var _S5 : vec3<i32> = vec3<i32>(vec3<u32>(_S2 + vec2<u32>(_S4, _S3), u32(0)));
             var tileInfo_1 : MapTileInfo_0;
-            GetMapTileInfo_0(u32(((textureLoad((_loadedTexture_4), ((_S5)).xy, ((_S5)).z)) * vec4<f32>(255.0f)).x), (*gs_0).HasLaser_0, &(tileInfo_1));
+            GetMapTileInfo_0(u32(((textureLoad((_loadedTexture_6), ((_S5)).xy, ((_S5)).z)) * vec4<f32>(255.0f)).x), (*gs_0).HasLaser_0, &(tileInfo_1));
             if((tileInfo_1.spawnMonsterType_0) == u32(0))
             {
                 ix_0 = ix_0 + i32(1);
@@ -906,6 +1070,7 @@ fn Initialize_0( gs_2 : ptr<function, Struct_GameState_0>)
     (*gs_2).RNGSeed_0 = HashInit_0(vec3<u32>(u32(51966), u32(48879), u32(4919)));
     (*gs_2).HP_0 = _Simulate_0CB.PlayerMaxHP_0;
     (*gs_2).InvulnTimer_0 = 0.0f;
+    (*gs_2).ShowingDialog_0 = u32(1);
     OnNewRoomEntered_0(&((*gs_2)));
     return;
 }
@@ -1292,7 +1457,7 @@ fn AttemptMovePlayer_0( gs_4 : ptr<function, Struct_GameState_0>,  moveVec_0 : v
             }
             var _S34 : vec3<i32> = vec3<i32>(vec3<u32>(_S30 + vec2<u32>(u32(ix_1), u32(iy_1)), u32(0)));
             var tileInfo_2 : MapTileInfo_0;
-            GetMapTileInfo_0(u32(((textureLoad((_loadedTexture_4), ((_S34)).xy, ((_S34)).z)) * vec4<f32>(255.0f)).x), (*gs_4).HasLaser_0, &(tileInfo_2));
+            GetMapTileInfo_0(u32(((textureLoad((_loadedTexture_6), ((_S34)).xy, ((_S34)).z)) * vec4<f32>(255.0f)).x), (*gs_4).HasLaser_0, &(tileInfo_2));
             var closestHitNormal_2 : vec2<f32>;
             var closestHitT_2 : f32;
             var closestHitPenetration_2 : f32;
@@ -1512,6 +1677,19 @@ fn AttemptMovePlayer_0( gs_4 : ptr<function, Struct_GameState_0>,  moveVec_0 : v
                     hitObject_2 = hitObject_1;
                     break;
                 }
+            case u32(9), :
+                {
+                    var playerToTile_1 : vec2<f32> = vec2<f32>(f32(ix_1), f32(iy_1)) + vec2<f32>(0.5f) - (*gs_4).PosXY_0;
+                    if((dot(playerToTile_1, playerToTile_1)) < 0.09000000357627869f)
+                    {
+                        (*gs_4).ShowingDialog_0 = u32(2);
+                    }
+                    closestHitT_2 = closestHitT_1;
+                    closestHitPenetration_2 = closestHitPenetration_1;
+                    closestHitNormal_2 = closestHitNormal_1;
+                    hitObject_2 = hitObject_1;
+                    break;
+                }
             case default, :
                 {
                     closestHitT_2 = closestHitT_1;
@@ -1710,7 +1888,7 @@ fn AttemptMoveBullet_0( index_0 : i32,  gs_5 : ptr<function, Struct_GameState_0>
             }
             var _S45 : vec3<i32> = vec3<i32>(vec3<u32>(_S41 + vec2<u32>(u32(ix_3), u32(iy_3)), u32(0)));
             var tileInfo_3 : MapTileInfo_0;
-            GetMapTileInfo_0(u32(((textureLoad((_loadedTexture_4), ((_S45)).xy, ((_S45)).z)) * vec4<f32>(255.0f)).x), (*gs_5).HasLaser_0, &(tileInfo_3));
+            GetMapTileInfo_0(u32(((textureLoad((_loadedTexture_6), ((_S45)).xy, ((_S45)).z)) * vec4<f32>(255.0f)).x), (*gs_5).HasLaser_0, &(tileInfo_3));
             var closestHitNormal_6 : vec2<f32>;
             var closestHitT_5 : f32;
             var closestHitPenetration_5 : f32;
@@ -1975,7 +2153,7 @@ fn RandomFloat01_0( state_2 : ptr<function, u32>) -> f32
 struct Struct_Enemy_0
 {
     @align(16) Type_0 : u32,
-    @align(4) _padding0_2 : f32,
+    @align(4) _padding0_1 : f32,
     @align(8) Pos_1 : vec2<f32>,
     @align(16) State_1 : u32,
     @align(4) StateTimer_0 : f32,
@@ -1983,10 +2161,10 @@ struct Struct_Enemy_0
     @align(4) Rotation_1 : f32,
     @align(16) HP_1 : u32,
     @align(4) MaxHP_0 : u32,
-    @align(8) _padding1_1 : f32,
-    @align(4) _padding2_1 : f32,
+    @align(8) _padding1_0 : f32,
+    @align(4) _padding2_0 : f32,
     @align(16) Pad1_2 : vec3<f32>,
-    @align(4) _padding3_1 : f32,
+    @align(4) _padding3_0 : f32,
 };
 
 fn AttemptMoveEnemy_0( enemy_0 : ptr<function, Struct_Enemy_0>,  gs_6 : Struct_GameState_0,  moveVec_3 : vec2<f32>)
@@ -2036,7 +2214,7 @@ fn AttemptMoveEnemy_0( enemy_0 : ptr<function, Struct_Enemy_0>,  gs_6 : Struct_G
             }
             var _S52 : vec3<i32> = vec3<i32>(vec3<u32>(_S48 + vec2<u32>(u32(ix_5), u32(iy_5)), u32(0)));
             var tileInfo_4 : MapTileInfo_0;
-            GetMapTileInfo_0(u32(((textureLoad((_loadedTexture_4), ((_S52)).xy, ((_S52)).z)) * vec4<f32>(255.0f)).x), gs_6.HasLaser_0, &(tileInfo_4));
+            GetMapTileInfo_0(u32(((textureLoad((_loadedTexture_6), ((_S52)).xy, ((_S52)).z)) * vec4<f32>(255.0f)).x), gs_6.HasLaser_0, &(tileInfo_4));
             var closestHitNormal_10 : vec2<f32>;
             var closestHitT_8 : f32;
             var closestHitPenetration_8 : f32;
@@ -2338,11 +2516,8 @@ fn mainSim(@builtin(global_invocation_id) DTid_0 : vec3<u32>)
     var _S69 : f32 = gameState[i32(0)].ShotTimer_0;
     var _S70 : u32 = gameState[i32(0)].HP_0;
     var _S71 : f32 = gameState[i32(0)].InvulnTimer_0;
-    var _S72 : f32 = gameState[i32(0)]._padding0_0;
-    var _S73 : f32 = gameState[i32(0)]._padding1_0;
-    var _S74 : f32 = gameState[i32(0)]._padding2_0;
-    var _S75 : vec3<f32> = gameState[i32(0)].Pad1_0;
-    var _S76 : f32 = gameState[i32(0)]._padding3_0;
+    var _S72 : u32 = gameState[i32(0)].ShowingDialog_0;
+    var _S73 : vec2<f32> = gameState[i32(0)].Pad1_0;
     var gs_8 : Struct_GameState_0;
     gs_8.TileXY_0 = gameState[i32(0)].TileXY_0;
     gs_8.HasLaser_0 = _S63;
@@ -2354,83 +2529,89 @@ fn mainSim(@builtin(global_invocation_id) DTid_0 : vec3<u32>)
     gs_8.ShotTimer_0 = _S69;
     gs_8.HP_0 = _S70;
     gs_8.InvulnTimer_0 = _S71;
-    gs_8._padding0_0 = _S72;
-    gs_8._padding1_0 = _S73;
-    gs_8._padding2_0 = _S74;
-    gs_8.Pad1_0 = _S75;
-    gs_8._padding3_0 = _S76;
-    var _S77 : bool;
+    gs_8.ShowingDialog_0 = _S72;
+    gs_8.Pad1_0 = _S73;
+    var _S74 : bool;
     if((_Simulate_0CB.FrameIndex_0) == u32(0))
     {
-        _S77 = true;
+        _S74 = true;
     }
     else
     {
-        _S77 = (gs_8.HP_0) == u32(0);
+        _S74 = (gs_8.HP_0) == u32(0);
     }
-    if(_S77)
+    if(_S74)
     {
         Initialize_0(&(gs_8));
     }
-    var thrustVec_0 : vec2<f32> = vec2<f32>(0.0f, 0.0f);
-    if(KeyPressed_0(u32(37)))
+    if((gs_8.ShowingDialog_0) != u32(0))
     {
-        _S77 = true;
+        if((_Simulate_0CB.MouseState_0.z) != 0.0f)
+        {
+            gs_8.ShowingDialog_0 = u32(0);
+        }
     }
     else
     {
-        _S77 = KeyPressed_0(u32(65));
+        var thrustVec_0 : vec2<f32> = vec2<f32>(0.0f, 0.0f);
+        if(KeyPressed_0(u32(37)))
+        {
+            _S74 = true;
+        }
+        else
+        {
+            _S74 = KeyPressed_0(u32(65));
+        }
+        if(_S74)
+        {
+            thrustVec_0[i32(0)] = thrustVec_0[i32(0)] - 1.0f;
+        }
+        if(KeyPressed_0(u32(39)))
+        {
+            _S74 = true;
+        }
+        else
+        {
+            _S74 = KeyPressed_0(u32(68));
+        }
+        if(_S74)
+        {
+            thrustVec_0[i32(0)] = thrustVec_0[i32(0)] + 1.0f;
+        }
+        if(KeyPressed_0(u32(38)))
+        {
+            _S74 = true;
+        }
+        else
+        {
+            _S74 = KeyPressed_0(u32(87));
+        }
+        if(_S74)
+        {
+            thrustVec_0[i32(1)] = thrustVec_0[i32(1)] - 1.0f;
+        }
+        if(KeyPressed_0(u32(40)))
+        {
+            _S74 = true;
+        }
+        else
+        {
+            _S74 = KeyPressed_0(u32(83));
+        }
+        if(_S74)
+        {
+            thrustVec_0[i32(1)] = thrustVec_0[i32(1)] + 1.0f;
+        }
+        if(any(thrustVec_0 != vec2<f32>(0.0f)))
+        {
+            var _S75 : vec2<f32> = normalize(thrustVec_0);
+            thrustVec_0 = _S75;
+            gs_8.Velocity_0 = gs_8.Velocity_0 + _S75 * vec2<f32>(_Simulate_0CB.PlayerAccel_0) * vec2<f32>(_Simulate_0CB.iTimeDelta_0);
+        }
     }
-    if(_S77)
-    {
-        thrustVec_0[i32(0)] = thrustVec_0[i32(0)] - 1.0f;
-    }
-    if(KeyPressed_0(u32(39)))
-    {
-        _S77 = true;
-    }
-    else
-    {
-        _S77 = KeyPressed_0(u32(68));
-    }
-    if(_S77)
-    {
-        thrustVec_0[i32(0)] = thrustVec_0[i32(0)] + 1.0f;
-    }
-    if(KeyPressed_0(u32(38)))
-    {
-        _S77 = true;
-    }
-    else
-    {
-        _S77 = KeyPressed_0(u32(87));
-    }
-    if(_S77)
-    {
-        thrustVec_0[i32(1)] = thrustVec_0[i32(1)] - 1.0f;
-    }
-    if(KeyPressed_0(u32(40)))
-    {
-        _S77 = true;
-    }
-    else
-    {
-        _S77 = KeyPressed_0(u32(83));
-    }
-    if(_S77)
-    {
-        thrustVec_0[i32(1)] = thrustVec_0[i32(1)] + 1.0f;
-    }
-    var _S78 : vec2<f32> = vec2<f32>(0.0f);
-    if(any(thrustVec_0 != _S78))
-    {
-        var _S79 : vec2<f32> = normalize(thrustVec_0);
-        thrustVec_0 = _S79;
-        gs_8.Velocity_0 = gs_8.Velocity_0 + _S79 * vec2<f32>(_Simulate_0CB.PlayerAccel_0) * vec2<f32>(_Simulate_0CB.iTimeDelta_0);
-    }
-    var _S80 : vec2<f32> = gs_8.Velocity_0 * vec2<f32>(exp(- _Simulate_0CB.PlayerDecel_0 * _Simulate_0CB.iTimeDelta_0));
-    gs_8.Velocity_0 = _S80;
-    var playerSpeed_0 : f32 = length(_S80);
+    var _S76 : vec2<f32> = gs_8.Velocity_0 * vec2<f32>(exp(- _Simulate_0CB.PlayerDecel_0 * _Simulate_0CB.iTimeDelta_0));
+    gs_8.Velocity_0 = _S76;
+    var playerSpeed_0 : f32 = length(_S76);
     if(playerSpeed_0 > (_Simulate_0CB.PlayerMaxSpeed_0))
     {
         gs_8.Velocity_0 = gs_8.Velocity_0 * vec2<f32>((_Simulate_0CB.PlayerMaxSpeed_0 / playerSpeed_0));
@@ -2442,13 +2623,13 @@ fn mainSim(@builtin(global_invocation_id) DTid_0 : vec3<u32>)
     gs_8.Time_0 = (gs_8.Time_0 + _Simulate_0CB.iTimeDelta_0) % 3600.0f;
     if((_Simulate_0CB.MouseState_0.z) != 0.0f)
     {
-        _S77 = (gs_8.HasLaser_0) != u32(0);
+        _S74 = (gs_8.HasLaser_0) != u32(0);
     }
     else
     {
-        _S77 = false;
+        _S74 = false;
     }
-    if(_S77)
+    if(_S74)
     {
         if((gs_8.ShotTimer_0) >= (_Simulate_0CB.PlayerShootDelay_0))
         {
@@ -2487,15 +2668,15 @@ fn mainSim(@builtin(global_invocation_id) DTid_0 : vec3<u32>)
             continue;
         }
         AttemptMoveBullet_0(i32(i_3), &(gs_8));
-        if(any((Bullets[i_3].Pos_0) < _S78))
+        if(any((Bullets[i_3].Pos_0) < vec2<f32>(0.0f)))
         {
-            _S77 = true;
+            _S74 = true;
         }
         else
         {
-            _S77 = any((Bullets[i_3].Pos_0) > c_RoomTilesF_0);
+            _S74 = any((Bullets[i_3].Pos_0) > c_RoomTilesF_0);
         }
-        if(_S77)
+        if(_S74)
         {
             Bullets[i_3].State_0 = u32(0);
             i_3 = i_3 + u32(1);
@@ -2513,47 +2694,47 @@ fn mainSim(@builtin(global_invocation_id) DTid_0 : vec3<u32>)
         {
             break;
         }
-        var _S81 : f32 = Enemies[i_3]._padding0_2;
-        var _S82 : vec2<f32> = Enemies[i_3].Pos_1;
-        var _S83 : u32 = Enemies[i_3].State_1;
-        var _S84 : f32 = Enemies[i_3].StateTimer_0;
-        var _S85 : u32 = Enemies[i_3].RNGSeed_1;
-        var _S86 : f32 = Enemies[i_3].Rotation_1;
-        var _S87 : u32 = Enemies[i_3].HP_1;
-        var _S88 : u32 = Enemies[i_3].MaxHP_0;
-        var _S89 : f32 = Enemies[i_3]._padding1_1;
-        var _S90 : f32 = Enemies[i_3]._padding2_1;
-        var _S91 : vec3<f32> = Enemies[i_3].Pad1_2;
-        var _S92 : f32 = Enemies[i_3]._padding3_1;
-        var _S93 : Struct_Enemy_0;
-        _S93.Type_0 = Enemies[i_3].Type_0;
-        _S93._padding0_2 = _S81;
-        _S93.Pos_1 = _S82;
-        _S93.State_1 = _S83;
-        _S93.StateTimer_0 = _S84;
-        _S93.RNGSeed_1 = _S85;
-        _S93.Rotation_1 = _S86;
-        _S93.HP_1 = _S87;
-        _S93.MaxHP_0 = _S88;
-        _S93._padding1_1 = _S89;
-        _S93._padding2_1 = _S90;
-        _S93.Pad1_2 = _S91;
-        _S93._padding3_1 = _S92;
-        SimulateEnemy_0(&(_S93), gs_8);
-        var _S94 : Struct_Enemy_0 = _S93;
-        Enemies[i_3].Type_0 = _S93.Type_0;
-        Enemies[i_3]._padding0_2 = _S94._padding0_2;
-        Enemies[i_3].Pos_1 = _S94.Pos_1;
-        Enemies[i_3].State_1 = _S94.State_1;
-        Enemies[i_3].StateTimer_0 = _S94.StateTimer_0;
-        Enemies[i_3].RNGSeed_1 = _S94.RNGSeed_1;
-        Enemies[i_3].Rotation_1 = _S94.Rotation_1;
-        Enemies[i_3].HP_1 = _S94.HP_1;
-        Enemies[i_3].MaxHP_0 = _S94.MaxHP_0;
-        Enemies[i_3]._padding1_1 = _S94._padding1_1;
-        Enemies[i_3]._padding2_1 = _S94._padding2_1;
-        Enemies[i_3].Pad1_2 = _S94.Pad1_2;
-        Enemies[i_3]._padding3_1 = _S94._padding3_1;
+        var _S77 : f32 = Enemies[i_3]._padding0_1;
+        var _S78 : vec2<f32> = Enemies[i_3].Pos_1;
+        var _S79 : u32 = Enemies[i_3].State_1;
+        var _S80 : f32 = Enemies[i_3].StateTimer_0;
+        var _S81 : u32 = Enemies[i_3].RNGSeed_1;
+        var _S82 : f32 = Enemies[i_3].Rotation_1;
+        var _S83 : u32 = Enemies[i_3].HP_1;
+        var _S84 : u32 = Enemies[i_3].MaxHP_0;
+        var _S85 : f32 = Enemies[i_3]._padding1_0;
+        var _S86 : f32 = Enemies[i_3]._padding2_0;
+        var _S87 : vec3<f32> = Enemies[i_3].Pad1_2;
+        var _S88 : f32 = Enemies[i_3]._padding3_0;
+        var _S89 : Struct_Enemy_0;
+        _S89.Type_0 = Enemies[i_3].Type_0;
+        _S89._padding0_1 = _S77;
+        _S89.Pos_1 = _S78;
+        _S89.State_1 = _S79;
+        _S89.StateTimer_0 = _S80;
+        _S89.RNGSeed_1 = _S81;
+        _S89.Rotation_1 = _S82;
+        _S89.HP_1 = _S83;
+        _S89.MaxHP_0 = _S84;
+        _S89._padding1_0 = _S85;
+        _S89._padding2_0 = _S86;
+        _S89.Pad1_2 = _S87;
+        _S89._padding3_0 = _S88;
+        SimulateEnemy_0(&(_S89), gs_8);
+        var _S90 : Struct_Enemy_0 = _S89;
+        Enemies[i_3].Type_0 = _S89.Type_0;
+        Enemies[i_3]._padding0_1 = _S90._padding0_1;
+        Enemies[i_3].Pos_1 = _S90.Pos_1;
+        Enemies[i_3].State_1 = _S90.State_1;
+        Enemies[i_3].StateTimer_0 = _S90.StateTimer_0;
+        Enemies[i_3].RNGSeed_1 = _S90.RNGSeed_1;
+        Enemies[i_3].Rotation_1 = _S90.Rotation_1;
+        Enemies[i_3].HP_1 = _S90.HP_1;
+        Enemies[i_3].MaxHP_0 = _S90.MaxHP_0;
+        Enemies[i_3]._padding1_0 = _S90._padding1_0;
+        Enemies[i_3]._padding2_0 = _S90._padding2_0;
+        Enemies[i_3].Pad1_2 = _S90.Pad1_2;
+        Enemies[i_3]._padding3_0 = _S90._padding3_0;
         i_3 = i_3 + u32(1);
     }
     gs_8.InvulnTimer_0 = max(gs_8.InvulnTimer_0 - _Simulate_0CB.iTimeDelta_0, 0.0f);
@@ -2573,22 +2754,19 @@ fn mainSim(@builtin(global_invocation_id) DTid_0 : vec3<u32>)
     {
         gs_8.PosXY_0[i32(0)] = gs_8.PosXY_0[i32(0)] + 0.25f;
     }
-    var _S95 : Struct_GameState_0 = gs_8;
+    var _S91 : Struct_GameState_0 = gs_8;
     gameState[i32(0)].TileXY_0 = gs_8.TileXY_0;
-    gameState[i32(0)].HasLaser_0 = _S95.HasLaser_0;
-    gameState[i32(0)].RNGSeed_0 = _S95.RNGSeed_0;
-    gameState[i32(0)].PosXY_0 = _S95.PosXY_0;
-    gameState[i32(0)].Velocity_0 = _S95.Velocity_0;
-    gameState[i32(0)].Rotation_0 = _S95.Rotation_0;
-    gameState[i32(0)].Time_0 = _S95.Time_0;
-    gameState[i32(0)].ShotTimer_0 = _S95.ShotTimer_0;
-    gameState[i32(0)].HP_0 = _S95.HP_0;
-    gameState[i32(0)].InvulnTimer_0 = _S95.InvulnTimer_0;
-    gameState[i32(0)]._padding0_0 = _S95._padding0_0;
-    gameState[i32(0)]._padding1_0 = _S95._padding1_0;
-    gameState[i32(0)]._padding2_0 = _S95._padding2_0;
-    gameState[i32(0)].Pad1_0 = _S95.Pad1_0;
-    gameState[i32(0)]._padding3_0 = _S95._padding3_0;
+    gameState[i32(0)].HasLaser_0 = _S91.HasLaser_0;
+    gameState[i32(0)].RNGSeed_0 = _S91.RNGSeed_0;
+    gameState[i32(0)].PosXY_0 = _S91.PosXY_0;
+    gameState[i32(0)].Velocity_0 = _S91.Velocity_0;
+    gameState[i32(0)].Rotation_0 = _S91.Rotation_0;
+    gameState[i32(0)].Time_0 = _S91.Time_0;
+    gameState[i32(0)].ShotTimer_0 = _S91.ShotTimer_0;
+    gameState[i32(0)].HP_0 = _S91.HP_0;
+    gameState[i32(0)].InvulnTimer_0 = _S91.InvulnTimer_0;
+    gameState[i32(0)].ShowingDialog_0 = _S91.ShowingDialog_0;
+    gameState[i32(0)].Pad1_0 = _S91.Pad1_0;
     return;
 }
 
@@ -2659,11 +2837,17 @@ static StructVertexBufferAttributes_GameState =
         offset: 48,
         shaderLocation: 9,
     },
+    // ShowingDialog
+    {
+        format: "uint32",
+        offset: 52,
+        shaderLocation: 10,
+    },
     // Pad1
     {
-        format: "float32x3",
-        offset: 64,
-        shaderLocation: 10,
+        format: "float32x2",
+        offset: 56,
+        shaderLocation: 11,
     },
 ];
 
@@ -2758,77 +2942,6 @@ static StructVertexBufferAttributes_Enemy =
         format: "float32x3",
         offset: 48,
         shaderLocation: 8,
-    },
-];
-
-// Vertex buffer attributes for struct GameState_Unpadded
-static StructVertexBufferAttributes_GameState_Unpadded =
-[
-    // TileXY
-    {
-        format: "uint32x2",
-        offset: 0,
-        shaderLocation: 0,
-    },
-    // HasLaser
-    {
-        format: "uint32",
-        offset: 8,
-        shaderLocation: 1,
-    },
-    // RNGSeed
-    {
-        format: "uint32",
-        offset: 12,
-        shaderLocation: 2,
-    },
-    // PosXY
-    {
-        format: "float32x2",
-        offset: 16,
-        shaderLocation: 3,
-    },
-    // Velocity
-    {
-        format: "float32x2",
-        offset: 24,
-        shaderLocation: 4,
-    },
-    // Rotation
-    {
-        format: "float32",
-        offset: 32,
-        shaderLocation: 5,
-    },
-    // Time
-    {
-        format: "float32",
-        offset: 36,
-        shaderLocation: 6,
-    },
-    // ShotTimer
-    {
-        format: "float32",
-        offset: 40,
-        shaderLocation: 7,
-    },
-    // HP
-    {
-        format: "uint32",
-        offset: 44,
-        shaderLocation: 8,
-    },
-    // InvulnTimer
-    {
-        format: "float32",
-        offset: 48,
-        shaderLocation: 9,
-    },
-    // Pad1
-    {
-        format: "float32x3",
-        offset: 52,
-        shaderLocation: 10,
     },
 ];
 
@@ -2941,17 +3054,29 @@ texture__loadedTexture_2_size = [0, 0, 0];
 texture__loadedTexture_2_format = "";
 texture__loadedTexture_2_usageFlags = GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC | GPUTextureUsage.TEXTURE_BINDING;
 
-// Texture _loadedTexture_3 : Loaded from: art\kenney_space-shooter-remastered\png\ufored.png
+// Texture _loadedTexture_3 : Loaded from: art\intro.png
 texture__loadedTexture_3 = null;
 texture__loadedTexture_3_size = [0, 0, 0];
 texture__loadedTexture_3_format = "";
 texture__loadedTexture_3_usageFlags = GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC | GPUTextureUsage.TEXTURE_BINDING;
 
-// Texture _loadedTexture_4 : Loaded from: map.png
+// Texture _loadedTexture_4 : Loaded from: art\outro.png
 texture__loadedTexture_4 = null;
 texture__loadedTexture_4_size = [0, 0, 0];
 texture__loadedTexture_4_format = "";
 texture__loadedTexture_4_usageFlags = GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC | GPUTextureUsage.TEXTURE_BINDING;
+
+// Texture _loadedTexture_5 : Loaded from: art\kenney_space-shooter-remastered\png\ufored.png
+texture__loadedTexture_5 = null;
+texture__loadedTexture_5_size = [0, 0, 0];
+texture__loadedTexture_5_format = "";
+texture__loadedTexture_5_usageFlags = GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC | GPUTextureUsage.TEXTURE_BINDING;
+
+// Texture _loadedTexture_6 : Loaded from: map.png
+texture__loadedTexture_6 = null;
+texture__loadedTexture_6_size = [0, 0, 0];
+texture__loadedTexture_6_format = "";
+texture__loadedTexture_6_usageFlags = GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC | GPUTextureUsage.TEXTURE_BINDING;
 
 // Constant buffer _Render_0CB
 constantBuffer__Render_0CB = null;
@@ -3100,14 +3225,10 @@ static StructOffsets_GameState =
     ShotTimer: 40,
     HP: 44,
     InvulnTimer: 48,
-    _padding0: 52,
-    _padding1: 56,
-    _padding2: 60,
-    Pad1_0: 64,
-    Pad1_1: 68,
-    Pad1_2: 72,
-    _padding3: 76,
-    _size: 80,
+    ShowingDialog: 52,
+    Pad1_0: 56,
+    Pad1_1: 60,
+    _size: 64,
 }
 
 static StructOffsets_Bullet =
@@ -3218,27 +3339,6 @@ static StructOffsets__Simulate_0CB =
     _size: 144,
 }
 
-static StructOffsets_GameState_Unpadded =
-{
-    TileXY_0: 0,
-    TileXY_1: 4,
-    HasLaser: 8,
-    RNGSeed: 12,
-    PosXY_0: 16,
-    PosXY_1: 20,
-    Velocity_0: 24,
-    Velocity_1: 28,
-    Rotation: 32,
-    Time: 36,
-    ShotTimer: 40,
-    HP: 44,
-    InvulnTimer: 48,
-    Pad1_0: 52,
-    Pad1_1: 56,
-    Pad1_2: 60,
-    _size: 64,
-}
-
 static StructOffsets_Enemy_Unpadded =
 {
     Type: 0,
@@ -3317,7 +3417,7 @@ async Init(device, encoder, useBlockingAPIs)
     {
         const baseCount = 1;
         const desiredCount = Math.floor(((parseInt(baseCount) + 0 ) * 1) / 1) + 0;
-        const desiredStride = 80;
+        const desiredStride = 64;
         if (this.buffer_GameState !== null && (this.buffer_GameState_count != desiredCount || this.buffer_GameState_stride != desiredStride))
         {
             this.buffer_GameState.destroy();
@@ -3466,23 +3566,41 @@ async Init(device, encoder, useBlockingAPIs)
         this.texture__loadedTexture_2_format = "rgba8unorm-srgb";
         this.texture__loadedTexture_2_usageFlags = loadedTex.usageFlags;
     }
-    // Load texture _loadedTexture_3 from "art/kenney_space-shooter-remastered/png/ufored.png"
+    // Load texture _loadedTexture_3 from "art/intro.png"
     if (this.texture__loadedTexture_3 === null)
     {
-        const loadedTex = await Shared.CreateTextureWithPNG(device, "./assets/art/kenney_space-shooter-remastered/png/ufored.png", this.texture__loadedTexture_3_usageFlags, "2d");
+        const loadedTex = await Shared.CreateTextureWithPNG(device, "./assets/art/intro.png", this.texture__loadedTexture_3_usageFlags, "2d");
         this.texture__loadedTexture_3 = loadedTex.texture;
         this.texture__loadedTexture_3_size = loadedTex.size;
         this.texture__loadedTexture_3_format = "rgba8unorm-srgb";
         this.texture__loadedTexture_3_usageFlags = loadedTex.usageFlags;
     }
-    // Load texture _loadedTexture_4 from "map.png"
+    // Load texture _loadedTexture_4 from "art/outro.png"
     if (this.texture__loadedTexture_4 === null)
     {
-        const loadedTex = await Shared.CreateTextureWithPNG(device, "./assets/map.png", this.texture__loadedTexture_4_usageFlags, "2d");
+        const loadedTex = await Shared.CreateTextureWithPNG(device, "./assets/art/outro.png", this.texture__loadedTexture_4_usageFlags, "2d");
         this.texture__loadedTexture_4 = loadedTex.texture;
         this.texture__loadedTexture_4_size = loadedTex.size;
-        this.texture__loadedTexture_4_format = "rgba8unorm";
+        this.texture__loadedTexture_4_format = "rgba8unorm-srgb";
         this.texture__loadedTexture_4_usageFlags = loadedTex.usageFlags;
+    }
+    // Load texture _loadedTexture_5 from "art/kenney_space-shooter-remastered/png/ufored.png"
+    if (this.texture__loadedTexture_5 === null)
+    {
+        const loadedTex = await Shared.CreateTextureWithPNG(device, "./assets/art/kenney_space-shooter-remastered/png/ufored.png", this.texture__loadedTexture_5_usageFlags, "2d");
+        this.texture__loadedTexture_5 = loadedTex.texture;
+        this.texture__loadedTexture_5_size = loadedTex.size;
+        this.texture__loadedTexture_5_format = "rgba8unorm-srgb";
+        this.texture__loadedTexture_5_usageFlags = loadedTex.usageFlags;
+    }
+    // Load texture _loadedTexture_6 from "map.png"
+    if (this.texture__loadedTexture_6 === null)
+    {
+        const loadedTex = await Shared.CreateTextureWithPNG(device, "./assets/map.png", this.texture__loadedTexture_6_usageFlags, "2d");
+        this.texture__loadedTexture_6 = loadedTex.texture;
+        this.texture__loadedTexture_6_size = loadedTex.size;
+        this.texture__loadedTexture_6_format = "rgba8unorm";
+        this.texture__loadedTexture_6_usageFlags = loadedTex.usageFlags;
     }
     // (Re)create compute shader Simulate
     {
@@ -3513,10 +3631,10 @@ async Init(device, encoder, useBlockingAPIs)
                 buffer: { type: "storage" }
             },
             {
-                // _loadedTexture_4
+                // _loadedTexture_6
                 binding: 4,
                 visibility: GPUShaderStage.COMPUTE,
-                texture : { viewDimension: "2d", sampleType: Shared.GetTextureFormatInfo(this.texture__loadedTexture_4_format).sampleType }
+                texture : { viewDimension: "2d", sampleType: Shared.GetTextureFormatInfo(this.texture__loadedTexture_6_format).sampleType }
             },
             {
                 // _Simulate_0CB
@@ -3638,20 +3756,32 @@ async Init(device, encoder, useBlockingAPIs)
                 texture : { viewDimension: "2d", sampleType: Shared.GetTextureFormatInfo(this.texture__loadedTexture_4_format).sampleType }
             },
             {
-                // _Render_0CB
+                // _loadedTexture_5
                 binding: 10,
+                visibility: GPUShaderStage.COMPUTE,
+                texture : { viewDimension: "2d", sampleType: Shared.GetTextureFormatInfo(this.texture__loadedTexture_5_format).sampleType }
+            },
+            {
+                // _loadedTexture_6
+                binding: 11,
+                visibility: GPUShaderStage.COMPUTE,
+                texture : { viewDimension: "2d", sampleType: Shared.GetTextureFormatInfo(this.texture__loadedTexture_6_format).sampleType }
+            },
+            {
+                // _Render_0CB
+                binding: 12,
                 visibility: GPUShaderStage.COMPUTE,
                 buffer: { type: "uniform" }
             },
             {
                 // linearClampSampler
-                binding: 11,
+                binding: 13,
                 visibility: GPUShaderStage.COMPUTE,
                 sampler: { },
             },
             {
                 // linearWrapSampler
-                binding: 12,
+                binding: 14,
                 visibility: GPUShaderStage.COMPUTE,
                 sampler: { },
             },
@@ -3782,6 +3912,14 @@ async FillEncoder(device, encoder)
     encoder.pushDebugGroup("LozInSpace._loadedTexture_4");
 
     encoder.popDebugGroup(); // "LozInSpace._loadedTexture_4"
+
+    encoder.pushDebugGroup("LozInSpace._loadedTexture_5");
+
+    encoder.popDebugGroup(); // "LozInSpace._loadedTexture_5"
+
+    encoder.pushDebugGroup("LozInSpace._loadedTexture_6");
+
+    encoder.popDebugGroup(); // "LozInSpace._loadedTexture_6"
 
     encoder.pushDebugGroup("LozInSpace._Render_0CB");
 
@@ -3914,9 +4052,9 @@ async FillEncoder(device, encoder)
                     resource: { buffer: this.buffer_Enemies }
                 },
                 {
-                    // _loadedTexture_4
+                    // _loadedTexture_6
                     binding: 4,
-                    resource: this.texture__loadedTexture_4.createView({ dimension: "2d", format: this.texture__loadedTexture_4_format, usage: GPUTextureUsage.TEXTURE_BINDING })
+                    resource: this.texture__loadedTexture_6.createView({ dimension: "2d", format: this.texture__loadedTexture_6_format, usage: GPUTextureUsage.TEXTURE_BINDING })
                 },
                 {
                     // _Simulate_0CB
@@ -4005,13 +4143,23 @@ async FillEncoder(device, encoder)
                     resource: this.texture__loadedTexture_4.createView({ dimension: "2d", format: this.texture__loadedTexture_4_format, usage: GPUTextureUsage.TEXTURE_BINDING })
                 },
                 {
-                    // _Render_0CB
+                    // _loadedTexture_5
                     binding: 10,
+                    resource: this.texture__loadedTexture_5.createView({ dimension: "2d", format: this.texture__loadedTexture_5_format, usage: GPUTextureUsage.TEXTURE_BINDING })
+                },
+                {
+                    // _loadedTexture_6
+                    binding: 11,
+                    resource: this.texture__loadedTexture_6.createView({ dimension: "2d", format: this.texture__loadedTexture_6_format, usage: GPUTextureUsage.TEXTURE_BINDING })
+                },
+                {
+                    // _Render_0CB
+                    binding: 12,
                     resource: { buffer: this.constantBuffer__Render_0CB }
                 },
                 {
                     // linearClampSampler
-                    binding: 11,
+                    binding: 13,
                     resource: device.createSampler({
                         label: "Sampler linearClampSampler",
                         addressModeU: "clamp-to-edge",
@@ -4024,7 +4172,7 @@ async FillEncoder(device, encoder)
                 },
                 {
                     // linearWrapSampler
-                    binding: 12,
+                    binding: 14,
                     resource: device.createSampler({
                         label: "Sampler linearWrapSampler",
                         addressModeU: "repeat",

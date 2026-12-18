@@ -1,3 +1,5 @@
+* upload webgpu to demofox and get URL
+
 * update dx12 and webgpu when done
  * update demofox.org copy too (LozInSpace. Using cyberduck)
  * also send to loki
@@ -12,6 +14,8 @@
  ! full power of graphics programmer in a no code way.
  * show dx12 and webgpu.
  * show settings
+ ! not llm based.
+ * show that you can change settings at runtime in any of the platforms
 
 Want:
 * audio
