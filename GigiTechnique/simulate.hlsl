@@ -1004,6 +1004,21 @@ void SimulateEnemy(inout Struct_Enemy enemy, in Struct_GameState gs)
 	// reduce invuln timer
 	gs.InvulnTimer = max(gs.InvulnTimer - /*$(Variable:iTimeDelta)*/, 0.0f);
 
+	// Unstick buttons
+	{
+		if (/*$(Variable:UnstickUp)*/ != 0)
+			gs.PosXY.y -= 0.25f;
+
+		if (/*$(Variable:UnstickDown)*/ != 0)
+			gs.PosXY.y += 0.25f;
+
+		if (/*$(Variable:UnstickLeft)*/ != 0)
+			gs.PosXY.x -= 0.25f;
+
+		if (/*$(Variable:UnstickRight)*/ != 0)
+			gs.PosXY.x += 0.25f;
+	}
+
 	// Store game state
 	gameState[0] = gs;
 }

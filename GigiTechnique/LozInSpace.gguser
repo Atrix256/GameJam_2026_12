@@ -7,13 +7,31 @@
         "resourceViewNodeIndex": 1,
         "resourceViewResourceIndex": 10,
         "cameraPos": [
-            -6.879739284515381,
-            5.611724853515625,
-            -13.476014137268067
+            -0.6421384811401367,
+            1.0564093589782715,
+            -2.755760669708252
         ],
         "cameraAltitudeAzimuth": [
-            0.20000003278255464,
-            5.03818416595459
+            -1.4649994373321534,
+            5.373184680938721
+        ],
+        "savedVariables": [
+            {
+                "name": "UnstickUp",
+                "value": "false"
+            },
+            {
+                "name": "UnstickDown",
+                "value": "false"
+            },
+            {
+                "name": "UnstickLeft",
+                "value": "false"
+            },
+            {
+                "name": "UnstickRight",
+                "value": "false"
+            }
         ]
     }
 }

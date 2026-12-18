@@ -6,7 +6,7 @@
             "name": "RenderSize",
             "comment": "16x11 screen of 64x64 tiles",
             "type": "Uint2",
-            "dflt": "1024, 704",
+            "dflt": "1280, 880",
             "visibility": "User"
         },
         {
@@ -22,6 +22,38 @@
             "type": "Uint",
             "dflt": "32",
             "visibility": "User"
+        },
+        {
+            "name": "UnstickUp",
+            "type": "Bool",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Button"
+            }
+        },
+        {
+            "name": "UnstickDown",
+            "type": "Bool",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Button"
+            }
+        },
+        {
+            "name": "UnstickLeft",
+            "type": "Bool",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Button"
+            }
+        },
+        {
+            "name": "UnstickRight",
+            "type": "Bool",
+            "visibility": "User",
+            "UISettings": {
+                "UIHint": "Button"
+            }
         },
         {
             "name": "FrameIndex",

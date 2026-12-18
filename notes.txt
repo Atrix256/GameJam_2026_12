@@ -1,6 +1,3 @@
-enemies:
-* they hurt the player when the player runs into them (maybe just an overlap test between player and enemies each frame?)
-
 * moving from room 6_0 to 7_0, you can get stuck. why doesn't it push you out? maybe check it out in pix
 * a button to unstick you - maybe a button in the UI. puts you in the center of the room
 
