@@ -457,6 +457,19 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 			gs.Velocity = reflect(gs.Velocity, closestHitNormal) * c_playerBounce;
 	}
 
+	// If the player crashes into an enemy, do damage to the player
+	for (uint enemyIndex = 0; enemyIndex < /*$(Variable:MaxEnemies)*/; ++enemyIndex)
+	{
+		if (Enemies[enemyIndex].Type == 0)
+			continue;
+
+		float hitT;
+		float2 hitNormal;
+		float hitPenetration;
+		if (RayVsDisk(gs.PosXY, moveVec, Enemies[enemyIndex].Pos, c_enemyRadiusCollision + c_playerRadiusCollision, hitT, hitNormal, hitPenetration))
+			OnPlayerHit(gs);
+	}
+
 	// Move
 	gs.PosXY += moveVec;
 

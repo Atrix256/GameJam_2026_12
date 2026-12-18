@@ -5,9 +5,7 @@ enemies:
 * a button to unstick you - maybe a button in the UI. puts you in the center of the room
 
 * increase resolution of screen?
-* show health - or a health bar
 * make health pickups (maybe not)
-* die (reset) when you run out of health
 * make the player settings in shared.hlsli be variables the user can edit?
 * make more map, and put down more enemies
 * block off the unfinished map in the final version
@@ -22,6 +20,8 @@ enemies:
  * show shader stuff?
  ! full power of graphics programmer in a no code way.
  * show dx12 and webgpu.
+
+============== STRETCH ==============
 
 Possible Stretch Goals:
 * audio?
@@ -45,14 +45,3 @@ Possible Stretch Goals:
 
 * shorter range bullets when not at full health
 
-============== DONE ==============
-
-* make render resolution such that tiles are square (16x11)
-* collision with wall pieces
-* minimap
-* background scrolls over time
-* can collect laser
-* cave entrances can teleport you
-* can shoot, bullets bounce off walls
-* get rid of debug texture, don't need or want it
-* enemies spawn
