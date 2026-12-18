@@ -47,8 +47,8 @@ int main(int argc, char** argv)
     //CreateMapFiles();
 
     // Init the map to zero
-    unsigned char map[c_imageWidth * c_imageHeight];
-    memset(map, 0, c_imageWidth * c_imageHeight);
+    unsigned char map[c_imageWidth * c_imageHeight * 4];
+    memset(map, 0, c_imageWidth * c_imageHeight * 4);
 
     // Read the files into the map
     for (int mapy = 0; mapy < c_mapHeight; ++mapy)
@@ -86,7 +86,10 @@ int main(int argc, char** argv)
                         int ijkl = 0;
                     }
 
-                    map[pixelY * c_imageWidth + pixelX] = (unsigned char)value;
+                    map[(pixelY * c_imageWidth + pixelX) * 4 + 0] = (unsigned char)value;
+                    map[(pixelY * c_imageWidth + pixelX) * 4 + 1] = 0;
+                    map[(pixelY * c_imageWidth + pixelX) * 4 + 2] = 0;
+                    map[(pixelY * c_imageWidth + pixelX) * 4 + 3] = 255;
                 }
             }
 
@@ -95,7 +98,7 @@ int main(int argc, char** argv)
     }
 
     // Write map out as a single channel png
-    stbi_write_png("../GigiTechnique/map.png", c_imageWidth, c_imageHeight, 1, map, 0);
+    stbi_write_png("../GigiTechnique/map.png", c_imageWidth, c_imageHeight, 4, map, 0);
 
     return 0;
 }

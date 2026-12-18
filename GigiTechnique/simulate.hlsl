@@ -36,7 +36,7 @@ void SpawnEnemies(inout Struct_GameState gs)
 		for (int ix = 0; ix < c_RoomTiles.x; ++ix)
 		{
 			// Get the info about this tile
-			uint mapValue = /*$(Image2D:map.png:R8_UINT:uint:false:false)*/[mapPixelStart + uint2(ix, iy)];
+			uint mapValue = (uint)(/*$(Image2D:map.png:RGBA8_Unorm:float4:false:false)*/[mapPixelStart + uint2(ix, iy)]*255.0f).r;
 			MapTileInfo tileInfo;
 			GetMapTileInfo(mapValue, gs.HasLaser, tileInfo);
 
@@ -333,7 +333,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 			for (int ix = moveAABB.x; ix <= moveAABB.z; ++ix)
 			{
 				// Get the map value of this tile
-				uint mapValue = /*$(Image2D:map.png:R8_UINT:uint:false:false)*/[mapPixelStart + uint2(ix, iy)];
+				uint mapValue = (uint)(/*$(Image2D:map.png:RGBA8_Unorm:float4:false:false)*/[mapPixelStart + uint2(ix, iy)]*255.0f).r;
 
 				// Get the info about this tile
 				MapTileInfo tileInfo;
@@ -560,7 +560,7 @@ void AttemptMoveBullet(int index, inout Struct_GameState gs)
 			for (int ix = moveAABB.x; ix <= moveAABB.z; ++ix)
 			{
 				// Get the map value of this tile
-				uint mapValue = /*$(Image2D:map.png:R8_UINT:uint:false:false)*/[mapPixelStart + uint2(ix, iy)];
+				uint mapValue = (uint)(/*$(Image2D:map.png:RGBA8_Unorm:float4:false:false)*/[mapPixelStart + uint2(ix, iy)]*255.0f).r;
 
 				// Get the info about this tile
 				MapTileInfo tileInfo;
@@ -710,7 +710,7 @@ void AttemptMoveEnemy(inout Struct_Enemy enemy, in Struct_GameState gs, in float
 			for (int ix = moveAABB.x; ix <= moveAABB.z; ++ix)
 			{
 				// Get the map value of this tile
-				uint mapValue = /*$(Image2D:map.png:R8_UINT:uint:false:false)*/[mapPixelStart + uint2(ix, iy)];
+				uint mapValue = (uint)(/*$(Image2D:map.png:RGBA8_Unorm:float4:false:false)*/[mapPixelStart + uint2(ix, iy)]*255.0f).r;
 
 				// Get the info about this tile
 				MapTileInfo tileInfo;

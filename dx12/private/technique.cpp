@@ -1610,7 +1610,7 @@ namespace LozInSpace
             {
                 // Load the texture
                 std::vector<DX12Utils::TextureCache::Texture> loadedTextureSlices;
-                DX12Utils::DXGI_FORMAT_Info formatInfo = DX12Utils::Get_DXGI_FORMAT_Info(DXGI_FORMAT_R8_UINT, Context::LogFn);
+                DX12Utils::DXGI_FORMAT_Info formatInfo = DX12Utils::Get_DXGI_FORMAT_Info(DXGI_FORMAT_R8G8B8A8_UNORM, Context::LogFn);
                 DX12Utils::TextureCache::Type desiredType = DX12Utils::TextureCache::Type::U8;
                 if (formatInfo.channelType == DX12Utils::DXGI_FORMAT_Info::ChannelType::_uint8_t)
                     desiredType = DX12Utils::TextureCache::Type::U8;
@@ -1637,7 +1637,7 @@ namespace LozInSpace
                 m_internal.texture__loadedTexture_4_size[1] = size[1];
                 m_internal.texture__loadedTexture_4_size[2] = size[2];
                 m_internal.texture__loadedTexture_4_numMips = desiredNumMips;
-                m_internal.texture__loadedTexture_4_format = DXGI_FORMAT_R8_UINT;
+                m_internal.texture__loadedTexture_4_format = DXGI_FORMAT_R8G8B8A8_UNORM;
                 m_internal.texture__loadedTexture_4 = DX12Utils::CreateTexture(device, size, desiredNumMips, m_internal.texture__loadedTexture_4_format, m_internal.texture__loadedTexture_4_flags, D3D12_RESOURCE_STATE_COPY_DEST, DX12Utils::ResourceType::Texture2D, (c_debugNames ? L"_loadedTexture_4" : nullptr), Context::LogFn);
 
 

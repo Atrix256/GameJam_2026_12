@@ -596,7 +596,6 @@
                     50.0
                 ],
                 "transient": false,
-                "visibility": "Imported",
                 "format": {
                     "type": "Uint"
                 },
@@ -658,6 +657,13 @@
             "setBefore": false
         }
     ],
+    "settings": {
+        "webGPU": {
+            "features": {
+                "float32Filterable": true
+            }
+        }
+    },
     "buildSettings": {
         "outDX12": "../dx12/",
         "outUE_5_3": "../UE_5_3/",

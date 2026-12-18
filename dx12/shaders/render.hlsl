@@ -77,7 +77,7 @@ Texture2D<float4> _loadedTexture_0 : register(t3);
 Texture2DArray<float4> _loadedTexture_1 : register(t4);
 Texture2D<float4> _loadedTexture_2 : register(t5);
 Texture2D<float4> _loadedTexture_3 : register(t6);
-Texture2D<uint> _loadedTexture_4 : register(t7);
+Texture2D<float4> _loadedTexture_4 : register(t7);
 ConstantBuffer<Struct__Render_0CB> _Render_0CB : register(b0);
 
 #line 2
@@ -450,7 +450,7 @@ void mainRender(uint3 DTid : SV_DispatchThreadID)
 	tileCoord.y = c_MapRooms.y - tileCoord.y - 1;
 	uint2 mapPixelStart = tileCoord * c_RoomTiles;
 
-	uint mapValue = _loadedTexture_4[mapPixelStart + uint2(tilexy)];
+	uint mapValue = (uint)(_loadedTexture_4[mapPixelStart + uint2(tilexy)]*255.0f).r;
 
 	// Draw the background
 	float3 texel = DrawBackground(screenUV, gs.Time);
@@ -481,6 +481,7 @@ void mainRender(uint3 DTid : SV_DispatchThreadID)
 	}
 
 	color[px] = float4(LinearToSRGB(texel), 1.0f);
+	//Debug[px] = float4(_loadedTexture_4[mapPixelStart + uint2(tilexy)]*255.0f);
 }
 
 /*

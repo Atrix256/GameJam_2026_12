@@ -6,27 +6,6 @@
     "snapshot": {
         "resourceViewNodeIndex": 1,
         "resourceViewResourceIndex": 10,
-        "cameraPos": [
-            -5.600069999694824,
-            0.11033512651920319,
-            -15.025174140930176
-        ],
-        "cameraAltitudeAzimuth": [
-            -0.16999998688697816,
-            0.2549999952316284
-        ],
-        "importedResources": [
-            {
-                "nodeName": "Keys",
-                "resetEveryFrame": false,
-                "isATexture": false,
-                "buffer": {
-                    "type": "Uint",
-                    "count": 512,
-                    "BLASOpaque": true
-                }
-            }
-        ],
         "savedVariables": [
             {
                 "name": "UnstickUp",

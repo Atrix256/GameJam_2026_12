@@ -192,7 +192,7 @@ float3 DrawEnemies(float2 pxTile, float3 texel)
 	tileCoord.y = c_MapRooms.y - tileCoord.y - 1;
 	uint2 mapPixelStart = tileCoord * c_RoomTiles;
 
-	uint mapValue = /*$(Image2D:map.png:R8_UINT:uint:false:false)*/[mapPixelStart + uint2(tilexy)];
+	uint mapValue = (uint)(/*$(Image2D:map.png:RGBA8_Unorm:float4:false:false)*/[mapPixelStart + uint2(tilexy)]*255.0f).r;
 
 	// Draw the background
 	float3 texel = DrawBackground(screenUV, gs.Time);
@@ -223,6 +223,7 @@ float3 DrawEnemies(float2 pxTile, float3 texel)
 	}
 
 	color[px] = float4(LinearToSRGB(texel), 1.0f);
+	//Debug[px] = float4(/*$(Image2D:map.png:RGBA8_Unorm:float4:false:false)*/[mapPixelStart + uint2(tilexy)]*255.0f);
 }
 
 /*

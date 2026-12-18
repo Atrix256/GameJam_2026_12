@@ -80,7 +80,7 @@ RWStructuredBuffer<Struct_GameState> gameState : register(u0);
 StructuredBuffer<uint> Keys : register(t0);
 RWStructuredBuffer<Struct_Bullet> Bullets : register(u1);
 RWStructuredBuffer<Struct_Enemy> Enemies : register(u2);
-Texture2D<uint> _loadedTexture_4 : register(t1);
+Texture2D<float4> _loadedTexture_4 : register(t1);
 ConstantBuffer<Struct__Simulate_0CB> _Simulate_0CB : register(b0);
 
 #line 4
@@ -293,7 +293,7 @@ void SpawnEnemies(inout Struct_GameState gs)
 		for (int ix = 0; ix < c_RoomTiles.x; ++ix)
 		{
 			// Get the info about this tile
-			uint mapValue = _loadedTexture_4[mapPixelStart + uint2(ix, iy)];
+			uint mapValue = (uint)(_loadedTexture_4[mapPixelStart + uint2(ix, iy)]*255.0f).r;
 			MapTileInfo tileInfo;
 			GetMapTileInfo(mapValue, gs.HasLaser, tileInfo);
 
@@ -590,7 +590,7 @@ void AttemptMovePlayer(inout Struct_GameState gs, in float2 moveVec)
 			for (int ix = moveAABB.x; ix <= moveAABB.z; ++ix)
 			{
 				// Get the map value of this tile
-				uint mapValue = _loadedTexture_4[mapPixelStart + uint2(ix, iy)];
+				uint mapValue = (uint)(_loadedTexture_4[mapPixelStart + uint2(ix, iy)]*255.0f).r;
 
 				// Get the info about this tile
 				MapTileInfo tileInfo;
@@ -817,7 +817,7 @@ void AttemptMoveBullet(int index, inout Struct_GameState gs)
 			for (int ix = moveAABB.x; ix <= moveAABB.z; ++ix)
 			{
 				// Get the map value of this tile
-				uint mapValue = _loadedTexture_4[mapPixelStart + uint2(ix, iy)];
+				uint mapValue = (uint)(_loadedTexture_4[mapPixelStart + uint2(ix, iy)]*255.0f).r;
 
 				// Get the info about this tile
 				MapTileInfo tileInfo;
@@ -967,7 +967,7 @@ void AttemptMoveEnemy(inout Struct_Enemy enemy, in Struct_GameState gs, in float
 			for (int ix = moveAABB.x; ix <= moveAABB.z; ++ix)
 			{
 				// Get the map value of this tile
-				uint mapValue = _loadedTexture_4[mapPixelStart + uint2(ix, iy)];
+				uint mapValue = (uint)(_loadedTexture_4[mapPixelStart + uint2(ix, iy)]*255.0f).r;
 
 				// Get the info about this tile
 				MapTileInfo tileInfo;
