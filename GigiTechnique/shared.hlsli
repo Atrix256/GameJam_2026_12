@@ -166,7 +166,18 @@ void GetMapTileInfo(in uint mapValue, in uint hasLaser, out MapTileInfo tileInfo
 		}
 
 		// UFO monster
-		case 10: tileInfo.spawnMonsterType = MonsterType::ufo; tileInfo.imageID = 26; tileInfo.tint = float4(0.0f, 0.0f, 0.0f, 0.0f); break;
+		case 0xA: tileInfo.spawnMonsterType = MonsterType::ufo; tileInfo.imageID = 26; tileInfo.tint = float4(0.0f, 0.0f, 0.0f, 0.0f); break;
+
+		// Metal images
+		case 0xB : tileInfo.imageID =  5; tileInfo.intersectionType = TileIntersectionType::square; break; // Solid
+		case 0xC : tileInfo.imageID = 18; tileInfo.intersectionType = TileIntersectionType::lower_right; tileInfo.rotation = DegreesToRadians(270.0f); break;  // diagonal - lower right
+		case 0xD : tileInfo.imageID = 18; tileInfo.intersectionType = TileIntersectionType::lower_left ; tileInfo.rotation = DegreesToRadians(180.0f); break;  // diagonal - lower left
+		case 0xE : tileInfo.imageID = 18; tileInfo.intersectionType = TileIntersectionType::upper_left ; tileInfo.rotation = DegreesToRadians( 90.0f); break;  // diagonal - upper left
+		case 0xF : tileInfo.imageID = 18; tileInfo.intersectionType = TileIntersectionType::upper_right; tileInfo.rotation = DegreesToRadians(  0.0f); break;  // diagonal - upper right
+		case 0x10: tileInfo.imageID = 13; tileInfo.intersectionType = TileIntersectionType::circle; break;
+
+		// Road closed
+		case 0x11 : tileInfo.imageID = 29; tileInfo.intersectionType = TileIntersectionType::square; break; // Solid
 
 		// Unknown tile: make it magenta
 		default: tileInfo.imageID = 26; tileInfo.tint = float4(1.0f, 0.0f, 1.0f, 1.0f); break;

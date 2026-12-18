@@ -6,6 +6,15 @@
     "snapshot": {
         "resourceViewNodeIndex": 1,
         "resourceViewResourceIndex": 10,
+        "cameraPos": [
+            162.70924377441407,
+            0.22867675125598908,
+            -2.28196120262146
+        ],
+        "cameraAltitudeAzimuth": [
+            -0.1599999964237213,
+            0.009999637492001057
+        ],
         "savedVariables": [
             {
                 "name": "UnstickUp",

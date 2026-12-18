@@ -1,10 +1,12 @@
 * make more map, and put down more enemies
 * make a goal? like go to the 1st dungeon and get a key, it makes a modal dialog that you won, perhaps?
-* block off the unfinished map in the final version
 * write instructions - could have a modal dialog to explain.
+* block off the unfinished prt of map in the final version
+ * could make a special "blocked off" image
 
 * update dx12 and webgpu when done
- * put webgpu on demofox.org so people can try it out
+ * update demofox.org copy too (LozInSpace. Using cyberduck)
+ * also send to loki
 
 ! organize this below
 * plan presentation. write out a script, practice it?
