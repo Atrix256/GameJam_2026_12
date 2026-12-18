@@ -12,7 +12,7 @@ const navigator = { gpu: create(["enable-dawn-features=use_dxc"]) };
 const adapter = await navigator.gpu?.requestAdapter();
 const device = await adapter?.requestDevice({
     requiredLimits: {  },
-    requiredFeatures: [ 'float32-filterable' ],
+    requiredFeatures: [  ],
 });
 device.pushErrorScope("validation");
 
