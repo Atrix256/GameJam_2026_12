@@ -1,8 +1,5 @@
-* make more map, and put down more enemies
-* make a goal? like go to the 1st dungeon and get a key, it makes a modal dialog that you won, perhaps?
+* when collect key, put up win dialog and stop game?
 * write instructions - could have a modal dialog to explain.
-* block off the unfinished prt of map in the final version
- * could make a special "blocked off" image
 
 * update dx12 and webgpu when done
  * update demofox.org copy too (LozInSpace. Using cyberduck)
@@ -18,6 +15,15 @@
  ! full power of graphics programmer in a no code way.
  * show dx12 and webgpu.
  * show settings
+
+Want:
+* audio
+* particle effects
+* health pickups
+* more map
+* dungeons and boss fights
+* more collecting items to get new abilities and unlock new areas
+* The rest of the features of Loz
 
 ============== STRETCH ==============
 

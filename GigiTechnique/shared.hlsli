@@ -105,6 +105,7 @@ struct TileIntersectionType
 	static const int circle = 6;
 	static const int teleport_tile = 7;
 	static const int collect_gun = 8;
+	static const int collect_key = 9;
 };
 
 struct MonsterType
@@ -178,6 +179,14 @@ void GetMapTileInfo(in uint mapValue, in uint hasLaser, out MapTileInfo tileInfo
 
 		// Road closed
 		case 0x11 : tileInfo.imageID = 29; tileInfo.intersectionType = TileIntersectionType::square; break; // Solid
+
+		// Collect Key
+		case 0x12:
+		{
+			tileInfo.imageID = 30;
+			tileInfo.intersectionType = TileIntersectionType::collect_key;
+			break;
+		}
 
 		// Unknown tile: make it magenta
 		default: tileInfo.imageID = 26; tileInfo.tint = float4(1.0f, 0.0f, 1.0f, 1.0f); break;
